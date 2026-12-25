@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="এসএসসি পরীক্ষার্থীদের জন্য আধুনিক ২৫/৫/১৫ পোমোডোরো স্টাডি টাইম ওয়াচ, অ্যাম্বিয়েন্ট ফোকাস সাউন্ড ও পড়ার রুটিন ট্র্যাকার।" />
+  <title>FocusBoard SSC — স্টাডি টাইম ওয়াচ ও রুটিন</title>
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --bg-grad-1: rgba(15, 118, 110, 0.07);
+      --bg-grad-2: rgba(37, 99, 235, 0.06);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-2: #eef2f7;
+      --surface-hover: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-glow: rgba(15, 118, 110, 0.22);
+      --accent-soft: #e6f7f5;
+      --accent-text: #ffffff;
+      --break: #2563eb;
+      --break-glow: rgba(37, 99, 235, 0.22);
+      --break-soft: #e8f1ff;
+      --long-break: #7c3aed;
+      --long-break-glow: rgba(124, 58, 237, 0.22);
+      --long-break-soft: #f2ecff;
+      --shadow-card: 0 10px 30px -15px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    html.dark {
+      --bg: #080d1a;
+      --bg-grad-1: rgba(20, 184, 166, 0.10);
+      --bg-grad-2: rgba(59, 130, 246, 0.08);
+      --surface: rgba(15, 23, 42, 0.86);
+      --surface-solid: #0f172a;
+      --surface-2: #17223a;
+      --surface-hover: #21304f;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #1e2d4a;
+      --accent: #14b8a6;
+      --accent-glow: rgba(20, 184, 166, 0.28);
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --accent-text: #042f2e;
+      --break: #60a5fa;
+      --break-glow: rgba(96, 165, 250, 0.26);
+      --break-soft: rgba(96, 165, 250, 0.14);
+      --long-break: #a78bfa;
+      --long-break-glow: rgba(167, 139, 250, 0.26);
+      --long-break-soft: rgba(167, 139, 250, 0.14);
+      --shadow-card: 0 18px 40px -20px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'SolaimanLipi', 'Kalpurush', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-grad-1), transparent 42%),
+        radial-gradient(circle at 88% 12%, var(--bg-grad-2), transparent 42%);
+      background-attachment: fixed;
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .surface-2 { background-color: var(--surface-2); }
+    .muted { color: var(--muted); }
+    .text-sec { color: var(--text-secondary); }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+
+    .ring-transition {
+      transition: stroke-dashoffset 0.85s linear, stroke 0.3s ease;
+    }
+
+    .pulse-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(18deg); }
+      30% { transform: rotate(-16deg); }
+      45% { transform: rotate(12deg); }
+      60% { transform: rotate(-10deg); }
+      75% { transform: rotate(6deg); }
+    }
+    .bell-ringing {
+      animation: bellRing 0.9s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    /* Fullscreen Focus Mode */
+    .focus-overlay .hide-on-focus { display: none !important; }
+    .focus-overlay .timer-grid { grid-template-columns: 1fr !important; max-width: 700px; margin: 0 auto; }
+    .focus-overlay .timer-shell { padding: 2.5rem 1.5rem 3rem; }
+    .focus-overlay .timer-big-svg { width: min(76vw, 410px); height: min(76vw, 410px); }
+    .focus-overlay .timer-display { font-size: clamp(3.6rem, 11vw, 5.75rem); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    #toast {
+      transition: transform 0.28s cubic-bezier(.22,1,.36,1), opacity 0.28s ease;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    /* Google AI Studio-style Dual-Beam Orbiting Border Glow */
+    @property --ai-angle {
+      syntax: '<angle>';
+      inherits: false;
+      initial-value: 0deg;
+    }
+
+    @keyframes aiBeamSpin {
+      from { --ai-angle: 0deg; }
+      to { --ai-angle: 360deg; }
+    }
+
+    .ai-glow-frame {
+      position: relative;
+      border-radius: 1.5rem;
+      padding: 2.5px;
+      --ai-beam-1: #3b82f6;
+      --ai-beam-2: #a855f7;
+      --ai-beam-speed: 5.5s;
+    }
+
+    .ai-glow-frame.ai-glow-on::before,
+    .ai-glow-frame.ai-glow-on::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 1.5rem;
+      pointer-events: none;
+      background: conic-gradient(
+        from var(--ai-angle),
+        transparent 0deg,
+        transparent 20deg,
+        var(--ai-beam-1) 58deg,
+        transparent 98deg,
+        transparent 200deg,
+        var(--ai-beam-2) 238deg,
+        transparent 278deg,
+        transparent 360deg
+      );
+      animation: aiBeamSpin var(--ai-beam-speed) linear infinite;
+    }
+
+    .ai-glow-frame.ai-glow-on::before {
+      z-index: 0;
+      opacity: 0.95;
+    }
+
+    .ai-glow-frame.ai-glow-on::after {
+      z-index: 0;
+      filter: blur(11px);
+      opacity: 0.55;
+    }
+
+    .ai-glow-frame.ai-glow-rainbow.ai-glow-on::before,
+    .ai-glow-frame.ai-glow-rainbow.ai-glow-on::after {
+      background: conic-gradient(
+        from var(--ai-angle),
+        transparent 0deg,
+        #ef4444 28deg,
+        #f97316 52deg,
+        #eab308 76deg,
+        #22c55e 98deg,
+        transparent 130deg,
+        transparent 185deg,
+        #06b6d4 215deg,
+        #3b82f6 240deg,
+        #8b5cf6 266deg,
+        #ec4899 292deg,
+        transparent 325deg,
+        transparent 360deg
+      );
+    }
+
+    .ai-glow-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: calc(1.5rem - 2px);
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-200 selection:text-teal-900">
+  <div id="appRoot" class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Top App Navigation Bar -->
+    <header class="card relative z-40 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background: linear-gradient(135deg, var(--accent), #0d9488); color: #ffffff;">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5"></path>
+            <path d="M9 2h6"></path>
+            <path d="M12 2v3"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">FocusBoard SSC</h1>
+            <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider" style="background: var(--accent-soft); color: var(--accent);">PRO</span>
+          </div>
+          <p class="text-xs muted truncate">২৫/৫/১৫ স্মার্ট স্টাডি ওয়াচ ও রুটিন ট্র্যাকার</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 relative">
+        <button id="examCountdownBtn" type="button" class="hidden sm:flex px-3 py-1.5 rounded-xl text-xs font-semibold border items-center gap-1.5 transition hover:opacity-85 cursor-pointer" style="background: var(--surface-2); border-color: var(--border);" title="পরীক্ষার তারিখ সেট করুন">
+          <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="examCountdownLabel">পরীক্ষার তারিখ সেট করুন</span>
+        </button>
+
+        <button id="floatingTimerBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition hover:opacity-85 cursor-pointer" style="background: var(--accent-soft); border-color: var(--accent); color: var(--accent);" title="ফ্লোটিং উইন্ডো (P)">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <rect x="12" y="10" width="8" height="6" rx="1" fill="currentColor"></rect>
+          </svg>
+          <span id="floatingTimerLabel" class="hidden sm:inline">ফ্লোট</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl border transition hover:opacity-85 cursor-pointer" style="background: var(--surface-2); border-color: var(--border);" aria-label="ডার্ক/লাইট মোড" title="থিম পরিবর্তন">
+          <svg id="sunIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Three-Dot Menu Button (⋮) -->
+        <button id="menuToggleBtn" type="button" class="p-2 rounded-xl border transition hover:opacity-85 cursor-pointer" style="background: var(--surface-2); border-color: var(--border);" aria-label="মেনু" aria-haspopup="true" aria-expanded="false" title="আরও অপশন">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+            <circle cx="12" cy="19" r="2"></circle>
+          </svg>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div id="menuDropdown" class="hidden absolute right-0 top-12 z-[60] w-60 rounded-2xl border shadow-2xl p-1.5 space-y-0.5" style="background: var(--surface-solid); border-color: var(--border);">
+          <button id="menuHistoryBtn" type="button" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-left transition hover:opacity-85 cursor-pointer" style="background: var(--accent-soft); color: var(--accent);">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"></path>
+              <path d="M18 17V9"></path>
+              <path d="M13 17V5"></path>
+              <path d="M8 17v-3"></path>
+            </svg>
+            অগ্রগতি (১৫ দিনের হিস্ট্রি)
+          </button>
+
+          <button id="focusModeBtn" type="button" class="w-full px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left transition hover:bg-slate-500/10 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0 muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span id="focusModeLabel">বড় ঘড়ি ফোকাস মোড</span>
+          </button>
+
+          <button id="digitToggleBtn" type="button" class="w-full px-3 py-2 rounded-xl text-sm font-medium flex items-center justify-between text-left transition hover:bg-slate-500/10 cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 shrink-0 muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              সংখ্যার ভাষা
+            </span>
+            <span id="digitBadge" class="text-xs font-bold px-2 py-0.5 rounded-lg surface-2">বাংলা</span>
+          </button>
+
+          <button id="menuShieldBtn" type="button" class="w-full px-3 py-2 rounded-xl text-sm font-medium flex items-center justify-between text-left transition hover:bg-slate-500/10 cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 shrink-0 muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              ফোকাস শিল্ড (অ্যাপ গার্ড)
+            </span>
+            <span id="shieldMenuBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md surface-2">বন্ধ</span>
+          </button>
+
+          <button id="menuRingColorBtn" type="button" class="w-full px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left transition hover:bg-slate-500/10 cursor-pointer">
+            <span class="w-4 h-4 rounded-full shrink-0 border" style="background: conic-gradient(#ef4444, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444); border-color: var(--border);"></span>
+            কালার ও এআই গ্লো
+          </button>
+
+          <button id="menuPermissionsBtn" type="button" class="w-full px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left transition hover:bg-slate-500/10 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0 muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            পারমিশন সেটআপ
+          </button>
+
+          <button id="openSettingsBtn" type="button" class="w-full px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left transition hover:bg-slate-500/10 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0 muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            সেটিংস ও ব্যাকআপ
+          </button>
+
+          <div class="my-1 border-t" style="border-color: var(--border);"></div>
+
+          <button id="resetDayQuickBtn" type="button" class="w-full px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2.5 text-left text-rose-500 transition hover:bg-rose-500/10 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            আজকের হিসাব রিসেট
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Workspace Grid: Big Watch + Live Insights Panel -->
+    <div class="timer-grid grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- Left: Big Precision Time Watch with AI Dual-Beam Border Glow -->
+      <div id="aiGlowFrame" class="lg:col-span-8 ai-glow-frame ai-glow-on">
+      <section class="card ai-glow-inner p-5 sm:p-8 timer-shell flex flex-col items-center justify-between" style="border-color: transparent;">
+        <!-- Unified 2-Mode Switcher (Study & Single Clear Break) -->
+        <div class="inline-flex p-1 rounded-2xl surface-2 gap-1 justify-center mb-4">
+          <button type="button" data-mode="study" class="mode-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"></button>
+          <button type="button" data-mode="short" class="mode-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"></button>
+        </div>
+
+        <!-- Active Subject Pill + Direct Ring Color Button -->
+        <div class="flex items-center gap-2 flex-wrap justify-center text-xs sm:text-sm mb-2">
+          <span class="w-2 h-2 rounded-full" id="liveDot" style="background: var(--muted);"></span>
+          <span class="muted">চলমান বিষয়:</span>
+          <select id="activeSubjectSelect" class="px-3 py-1.5 rounded-xl border font-semibold text-xs sm:text-sm cursor-pointer outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);"></select>
+        </div>
+
+        <!-- Big SVG Chronograph Ring -->
+        <div class="relative flex items-center justify-center my-2 sm:my-3">
+          <svg class="timer-big-svg w-64 h-64 sm:w-[330px] sm:h-[330px] -rotate-90" viewBox="0 0 340 340">
+            <defs>
+              <filter id="ringGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="4.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <linearGradient id="customRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff3b30" />
+                <stop offset="50%" stop-color="#34c759" />
+                <stop offset="100%" stop-color="#5856d6" />
+              </linearGradient>
+            </defs>
+            <!-- Subtle decorative tick marks -->
+            <g id="clockTicks" opacity="0.28"></g>
+            <!-- Track -->
+            <circle cx="170" cy="170" r="144" fill="none" stroke="var(--surface-2)" stroke-width="14"></circle>
+            <!-- Progress -->
+            <circle id="progressRing" cx="170" cy="170" r="144" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="904.78" stroke-dashoffset="0" class="ring-transition"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+            <span id="phaseBadge" class="text-xs font-semibold px-3 py-1 rounded-full mb-2.5" style="background: var(--accent-soft); color: var(--accent);">
+              মনোযোগ দিয়ে পড়ার সময়
+            </span>
+            <div id="timerDisplay" class="timer-display text-5xl sm:text-[4.65rem] font-extrabold">
+              ২৫:০০
+            </div>
+            <div id="cycleDots" class="flex items-center gap-2 mt-4" title="৪টি সেশন শেষে ১৫ মিনিটের বড় বিরতি">
+              <span class="w-2.5 h-2.5 rounded-full border transition-all"></span>
+              <span class="w-2.5 h-2.5 rounded-full border transition-all"></span>
+              <span class="w-2.5 h-2.5 rounded-full border transition-all"></span>
+              <span class="w-2.5 h-2.5 rounded-full border transition-all"></span>
+            </div>
+            <span id="cycleText" class="text-[11px] font-medium muted mt-1.5">সেশন ১ / ৪</span>
+          </div>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="flex items-center justify-center gap-3 mt-4 flex-wrap">
+          <button id="resetBtn" type="button" class="w-12 h-12 rounded-2xl border flex items-center justify-center transition hover:opacity-80 active:scale-95 cursor-pointer" style="background: var(--surface-2); border-color: var(--border);" title="রিসেট (R)" aria-label="টাইমার রিসেট করুন">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+
+          <button id="startPauseBtn" type="button" class="px-9 py-3.5 rounded-2xl text-base sm:text-lg font-bold shadow-md flex items-center gap-2.5 transition hover:opacity-95 active:scale-[0.98] cursor-pointer" style="background: var(--accent); color: var(--accent-text);">
+            <svg id="playIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <svg id="pauseIcon" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <span id="startPauseText">শুরু করুন</span>
+          </button>
+
+          <button id="skipBtn" type="button" class="w-12 h-12 rounded-2xl border flex items-center justify-center transition hover:opacity-80 active:scale-95 cursor-pointer" style="background: var(--surface-2); border-color: var(--border);" title="পরবর্তী ধাপ" aria-label="পরবর্তী ধাপে যান">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Ambient Sound Bar -->
+        <div class="mt-6 pt-4 border-t w-full flex flex-wrap items-center justify-between gap-3 text-xs" style="border-color: var(--border);">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="muted font-semibold">ফোকাস সাউন্ড:</span>
+            <button type="button" data-noise="off" class="noise-btn px-2.5 py-1 rounded-lg font-semibold border cursor-pointer transition">বন্ধ</button>
+            <button type="button" data-noise="soft" class="noise-btn px-2.5 py-1 rounded-lg font-semibold border cursor-pointer transition">মৃদু বাতাস</button>
+            <button type="button" data-noise="brown" class="noise-btn px-2.5 py-1 rounded-lg font-semibold border cursor-pointer transition">গভীর মনোযোগ</button>
+          </div>
+          <label class="inline-flex items-center gap-1.5 muted cursor-pointer select-none">
+            <input id="autoCycleToggle" type="checkbox" class="w-3.5 h-3.5 rounded accent-teal-600 cursor-pointer" checked />
+            <span>অটো বিরতি/পড়া</span>
+          </label>
+        </div>
+      </section>
+      </div>
+
+      <!-- Right: Daily Analytics & Goal Panel -->
+      <aside class="lg:col-span-4 flex flex-col gap-4 hide-on-focus">
+
+        <!-- Daily Goal Progress Card -->
+        <div class="card rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">আজকের লক্ষ্য</h2>
+            <span id="goalPercentBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">০%</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <div>
+              <span id="statSessions" class="text-3xl font-extrabold">০</span>
+              <span class="text-xs muted"> / <span id="goalSessionsLabel">৮</span> সেশন</span>
+            </div>
+            <div class="text-right">
+              <p id="statMinutes" class="text-sm font-bold">০ মি.</p>
+              <p class="text-[11px] muted">মোট ফোকাস সময়</p>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden surface-2">
+            <div id="dailyGoalBar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: var(--accent);"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div class="surface-2 rounded-xl p-3">
+              <p class="text-[11px] muted">সম্পন্ন বিষয়</p>
+              <p id="statTasksDone" class="text-base font-bold mt-0.5">০ / ৪</p>
+            </div>
+            <div class="surface-2 rounded-xl p-3">
+              <p class="text-[11px] muted">পরবর্তী বিরতি</p>
+              <p id="statNextLong" class="text-base font-bold mt-0.5">৫ মিনিট</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subject Progress Breakdown -->
+        <div class="card rounded-3xl p-5 flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold mb-1">বিষয়ভিত্তিক অগ্রগতি</h2>
+            <p class="text-xs muted mb-3">প্রতিটি সেশন শেষ হলে এখানে স্বয়ংক্রিয়ভাবে যোগ হয়।</p>
+            <div id="subjectBreakdown" class="space-y-3"></div>
+          </div>
+
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- Study Routine Table Card -->
+    <section class="card rounded-3xl p-4 sm:p-6 space-y-4 hide-on-focus">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">আমার এসএসসি পড়ার টেবিল ও রুটিন</h2>
+          <p class="text-xs sm:text-sm muted">যেকোনো বিষয়ের পাশে “পড়ুন” বাটনে চাপ দিলে সরাসরি বড় ঘড়িতে সেই বিষয় শুরু হবে।</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex p-1 rounded-xl surface-2 text-xs font-semibold">
+            <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg cursor-pointer transition">সব</button>
+            <button type="button" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-lg cursor-pointer transition">বাকি</button>
+            <button type="button" data-filter="done" class="filter-btn px-3 py-1.5 rounded-lg cursor-pointer transition">সম্পন্ন</button>
+          </div>
+          <button id="toggleAddFormBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition hover:opacity-90 cursor-pointer shadow-sm" style="background: var(--accent); color: var(--accent-text);">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            নতুন বিষয়
+          </button>
+        </div>
+      </div>
+
+      <!-- Add / Edit Form -->
+      <form id="addTaskForm" class="hidden surface-2 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 border" style="border-color: var(--border);">
+        <input id="taskEditId" type="hidden" value="" />
+        <div class="sm:col-span-3">
+          <label for="taskSubject" class="block text-xs font-semibold mb-1 muted">বিষয়</label>
+          <input id="taskSubject" type="text" required placeholder="যেমন: গণিত" class="w-full px-3 py-2 rounded-xl border text-sm outline-none" style="background: var(--surface-solid); border-color: var(--border); color: var(--text);" />
+        </div>
+        <div class="sm:col-span-4">
+          <label for="taskTopic" class="block text-xs font-semibold mb-1 muted">অধ্যায় / টপিক</label>
+          <input id="taskTopic" type="text" required placeholder="যেমন: ত্রিকোণমিতি অনুশীলনী ৯.১" class="w-full px-3 py-2 rounded-xl border text-sm outline-none" style="background: var(--surface-solid); border-color: var(--border); color: var(--text);" />
+        </div>
+        <div class="sm:col-span-3">
+          <label for="taskTime" class="block text-xs font-semibold mb-1 muted">সময়</label>
+          <input id="taskTime" type="text" required placeholder="যেমন: সকাল ৬:৩০ - ৮:৩০" class="w-full px-3 py-2 rounded-xl border text-sm outline-none" style="background: var(--surface-solid); border-color: var(--border); color: var(--text);" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="taskTarget" class="block text-xs font-semibold mb-1 muted">লক্ষ্য (সেশন)</label>
+          <input id="taskTarget" type="number" min="1" max="16" value="2" required class="w-full px-3 py-2 rounded-xl border text-sm outline-none" style="background: var(--surface-solid); border-color: var(--border); color: var(--text);" />
+        </div>
+        <div class="sm:col-span-12 flex items-center justify-end gap-2 pt-1">
+          <button id="cancelTaskBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border cursor-pointer" style="background: var(--surface-solid); border-color: var(--border);">বাতিল</button>
+          <button type="submit" id="saveTaskBtn" class="px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer" style="background: var(--accent); color: var(--accent-text);">সেভ করুন</button>
+        </div>
+      </form>
+
+      <!-- Responsive Routine Table -->
+      <div class="overflow-x-auto rounded-2xl border" style="border-color: var(--border);">
+        <table class="w-full text-left border-collapse min-w-[650px]">
+          <thead>
+            <tr class="surface-2 text-xs font-semibold muted border-b" style="border-color: var(--border);">
+              <th class="py-3 px-4 w-12 text-center">শেষ</th>
+              <th class="py-3 px-3">সময়</th>
+              <th class="py-3 px-3">বিষয় ও টপিক</th>
+              <th class="py-3 px-3 text-center">সেশন অগ্রগতি</th>
+              <th class="py-3 px-4 text-right">কাজ</th>
+            </tr>
+          </thead>
+          <tbody id="routineTableBody" class="divide-y text-sm" style="border-color: var(--border);"></tbody>
+        </table>
+      </div>
+    </section>
+
+
+  </div>
+
+  <!-- 15-Day Progress History Modal (Dates shown ONLY here, never on daily view) -->
+  <div id="historyModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 modal-backdrop">
+    <div class="card rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[88vh] flex flex-col" style="background: var(--surface-solid);">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">অগ্রগতি (সর্বোচ্চ ১৫ দিনের হিস্ট্রি)</h3>
+          <p class="text-xs muted">তারিখ অনুযায়ী প্রতিদিনের সম্পন্ন সেশন ও পড়ার সময়</p>
+        </div>
+        <button id="closeHistoryBtn" type="button" class="p-1.5 rounded-xl surface-2 cursor-pointer hover:opacity-80" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="surface-2 rounded-2xl p-3 text-center">
+          <p class="text-[11px] muted">সংরক্ষিত দিন</p>
+          <p id="histDaysCount" class="text-lg font-extrabold mt-0.5">০</p>
+        </div>
+        <div class="surface-2 rounded-2xl p-3 text-center">
+          <p class="text-[11px] muted">মোট সেশন</p>
+          <p id="histTotalSessions" class="text-lg font-extrabold mt-0.5">০</p>
+        </div>
+        <div class="surface-2 rounded-2xl p-3 text-center">
+          <p class="text-[11px] muted">মোট সময়</p>
+          <p id="histTotalMinutes" class="text-lg font-extrabold mt-0.5">০ মি.</p>
+        </div>
+      </div>
+
+      <!-- Mini 15-day visual bar chart -->
+      <div class="surface-2 rounded-2xl p-3">
+        <div id="histBarChart" class="flex items-end gap-1.5 h-24 pt-2"></div>
+      </div>
+
+      <!-- Scrollable date-stamped list -->
+      <div id="histList" class="overflow-y-auto flex-1 space-y-2 pr-1"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="clearHistoryBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-500 border cursor-pointer hover:bg-rose-500/10" style="border-color: var(--border);">হিস্ট্রি মুছুন</button>
+        <button id="closeHistoryFooterBtn" type="button" class="px-5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--accent); color: var(--accent-text);">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart One-Tap Permission Setup Modal -->
+  <div id="permissionModal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 modal-backdrop">
+    <div class="card rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl" style="background: var(--surface-solid);">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">এক ক্লিকে প্রয়োজনীয় অনুমতি</h3>
+          <p class="text-xs muted">নিচের বাটনে চাপ দিলেই দরকারি পারমিশনগুলো Allow হবে</p>
+        </div>
+        <button id="closePermBtn" type="button" class="p-1.5 rounded-xl surface-2 cursor-pointer hover:opacity-80" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="surface-2 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm">🔔 রিমাইন্ডার নোটিফিকেশন</p>
+            <p class="muted">পড়ার সময় বাইরে গেলে ও সময় শেষে মেসেজ দেখাবে</p>
+          </div>
+          <span id="permStatusNotif" class="px-2 py-1 rounded-lg font-bold shrink-0" style="background: var(--surface-solid);">বাকি</span>
+        </div>
+
+        <div class="surface-2 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm">🔊 জোরে অ্যালার্ম সাউন্ড</p>
+            <p class="muted">২৫ মিনিট শেষে স্পষ্ট বেল টোন বাজাতে প্রস্তুত রাখবে</p>
+          </div>
+          <span id="permStatusAudio" class="px-2 py-1 rounded-lg font-bold shrink-0" style="background: var(--surface-solid);">বাকি</span>
+        </div>
+
+        <div class="surface-2 rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm">📱 স্ক্রিন সজাগ রাখা (Wake Lock)</p>
+            <p class="muted">পড়ার সময় ঘড়ি যেন বন্ধ বা স্লিপ না হয়ে যায়</p>
+          </div>
+          <span id="permStatusWake" class="px-2 py-1 rounded-lg font-bold shrink-0" style="background: var(--surface-solid);">বাকি</span>
+        </div>
+      </div>
+
+      <p class="text-[11px] muted leading-relaxed px-1">
+        টিপস: Redmi/Realme/Oppo/Vivo ফোনে ব্যাকগ্রাউন্ডে নোটিফিকেশন ঠিকমতো পেতে একবার ফোনের <strong>App Info → Battery → Unrestricted</strong> করে রাখুন।
+      </p>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="skipPermBtn" type="button" class="px-4 py-3 rounded-2xl text-xs font-semibold border cursor-pointer hover:opacity-80" style="background: var(--surface-2); border-color: var(--border);">পরে করব</button>
+        <button id="allowAllPermsBtn" type="button" class="flex-1 py-3 rounded-2xl text-sm font-bold cursor-pointer hover:opacity-95 shadow-md" style="background: var(--accent); color: var(--accent-text);">সবগুলো Allow করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Focus Shield (Distraction Guard) Modal -->
+  <div id="shieldModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 modal-backdrop">
+    <div class="card rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style="background: var(--surface-solid);">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">ফোকাস শিল্ড (অ্যাপ গার্ড)</h3>
+          <p class="text-xs muted">পড়ার সময় ডিস্ট্র্যাকশন এড়িয়ে চলুন, বিরতিতে আনলক থাকবে</p>
+        </div>
+        <button id="closeShieldBtn" type="button" class="p-1.5 rounded-xl surface-2 cursor-pointer hover:opacity-80" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Status Pill -->
+      <div id="shieldStatusBox" class="rounded-2xl p-3 flex items-center justify-between gap-2 text-xs font-semibold border" style="background: var(--surface-2); border-color: var(--border);">
+        <span id="shieldStatusText">শিল্ড এখন বন্ধ আছে</span>
+        <span id="shieldLeaveCount" class="px-2 py-0.5 rounded-lg" style="background: var(--surface-solid);">বাইরে যাওয়া: ০ বার</span>
+      </div>
+
+      <!-- Toggle Switch -->
+      <label class="flex items-center justify-between py-2.5 px-3.5 rounded-2xl surface-2 cursor-pointer select-none">
+        <div>
+          <span class="text-sm font-bold block">পড়ার সময় ফোকাস শিল্ড চালু</span>
+          <span class="text-[11px] muted">ট্যাব/অ্যাপ থেকে বের হলে সতর্ক করবে (বিরতিতে স্বয়ংক্রিয়ভাবে আনলক)</span>
+        </div>
+        <input id="shieldEnabledToggle" type="checkbox" class="w-4 h-4 rounded accent-teal-600 cursor-pointer shrink-0 ml-2" />
+      </label>
+
+      <!-- Selectable Blocked Apps Reminder List -->
+      <div class="space-y-2">
+        <p class="text-xs font-semibold muted">যে অ্যাপগুলো পড়ার সময় বন্ধ রাখতে চান:</p>
+        <div id="shieldAppsList" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex items-center gap-2 pt-1">
+          <input id="shieldCustomAppInput" type="text" placeholder="নতুন অ্যাপের নাম লিখুন..." class="flex-1 px-3 py-2 rounded-xl border text-xs outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);" />
+          <button id="shieldAddAppBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--accent); color: var(--accent-text);">যোগ করুন</button>
+        </div>
+      </div>
+
+      <!-- Real Phone System Notification Banner Controls -->
+      <div class="surface-2 rounded-2xl p-3 space-y-2 border" style="border-color: var(--border);">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold">ফোনে রিমাইন্ডার নোটিফিকেশন</p>
+            <p id="notifPermStatus" class="text-[11px] muted">অ্যাপ ছেড়ে বের হলে ফোনে মেসেজ/নোটিফিকেশন আসবে</p>
+          </div>
+          <button id="enableNotifBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0" style="background: var(--accent); color: var(--accent-text);">
+            চালু করুন
+          </button>
+        </div>
+        <button id="testNotifBtn" type="button" class="w-full py-1.5 rounded-xl text-xs font-semibold border cursor-pointer hover:opacity-85" style="background: var(--surface-solid); border-color: var(--border);">
+          টেস্ট নোটিফিকেশন পাঠান
+        </button>
+      </div>
+
+      <!-- Honest Note & Android Focus Mode Tip -->
+      <div class="rounded-2xl p-3 text-[11px] leading-relaxed border" style="background: var(--accent-soft); border-color: var(--border); color: var(--text-secondary);">
+        <strong class="block mb-0.5" style="color: var(--accent);">রিয়েল ডিভাইস লক টিপস (Android):</strong>
+        ওয়েব/PWA অ্যাপ সরাসরি ফোনের অন্য অ্যাপ লক করতে পারে না। সত্যিকারের ব্লকের জন্য ফোনের <strong>Settings → Digital Wellbeing → Focus mode</strong>-এ গিয়ে এই অ্যাপগুলো সিলেক্ট করে পড়ার সময় চালু রাখুন, আর বিরতির সময় পজ করুন।
+      </div>
+
+      <button id="closeShieldDoneBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold cursor-pointer hover:opacity-90" style="background: var(--accent); color: var(--accent-text);">
+        সেভ ও বন্ধ করুন
+      </button>
+    </div>
+  </div>
+
+  <!-- Focus Leave Warning Modal (triggers if user leaves app while studying with shield ON) -->
+  <div id="distractionAlertModal" class="hidden fixed inset-0 z-[85] flex items-center justify-center p-4 modal-backdrop">
+    <div class="card rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl border-2" style="background: var(--surface-solid); border-color: #f59e0b;">
+      <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl" style="background: rgba(245, 158, 11, 0.16);">
+        🛡️
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-xl font-extrabold">ফোকাস ধরে রাখুন!</h3>
+        <p id="distractionAlertText" class="text-xs muted leading-relaxed"></p>
+      </div>
+      <button id="dismissDistractionBtn" type="button" class="w-full py-3 rounded-2xl text-sm font-bold cursor-pointer text-white bg-amber-600 hover:bg-amber-700">
+        পড়ায় ফিরে যাচ্ছি
+      </button>
+    </div>
+  </div>
+
+  <!-- Ring Color Customizer Modal -->
+  <div id="ringColorModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 modal-backdrop">
+    <div class="card rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style="background: var(--surface-solid);">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">টাইমার রিং কালার ও মিক্সার</h3>
+          <p class="text-xs muted">ঘড়ির ঘোরার রিংয়ে যেকোনো কালার, রেইনবো বা ফ্লোটিং ইফেক্ট দিন</p>
+        </div>
+        <button id="closeRingColorBtn" type="button" class="p-1.5 rounded-xl surface-2 cursor-pointer hover:opacity-80" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Live Gradient Preview Bar -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs muted">
+          <span>লাইভ প্রিভিউ</span>
+          <span id="ringStyleNameLabel" class="font-semibold" style="color: var(--accent);">ডিফল্ট</span>
+        </div>
+        <div id="ringPreviewBar" class="w-full h-5 rounded-full border transition-all" style="border-color: var(--border); background: var(--accent);"></div>
+      </div>
+
+      <!-- Mode Options -->
+      <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <button type="button" data-ring-style="default" class="ring-style-btn px-3 py-2.5 rounded-xl border cursor-pointer transition">ডিফল্ট (স্বাভাবিক)</button>
+        <button type="button" data-ring-style="custom" class="ring-style-btn px-3 py-2.5 rounded-xl border cursor-pointer transition">কাস্টম ১ কালার</button>
+        <button type="button" data-ring-style="rainbow" class="ring-style-btn px-3 py-2.5 rounded-xl border cursor-pointer transition">রেইনবো (৭ রঙ)</button>
+        <button type="button" data-ring-style="floating" class="ring-style-btn px-3 py-2.5 rounded-xl border cursor-pointer transition">ফ্লোটিং রেইনবো</button>
+        <button type="button" data-ring-style="preset" class="ring-style-btn px-3 py-2.5 rounded-xl border cursor-pointer transition">স্টাইলিশ প্রিসেট</button>
+        <button type="button" data-ring-style="mix" class="ring-style-btn px-3 py-2.5 rounded-xl border cursor-pointer transition">রেইনবো মিক্সার (৮ রঙ)</button>
+      </div>
+
+      <!-- Single Custom Color Picker -->
+      <div id="panelCustomColor" class="hidden surface-2 rounded-2xl p-3 flex items-center justify-between gap-3">
+        <span class="text-xs font-semibold">যেকোনো কালার বেছে নিন:</span>
+        <div class="flex items-center gap-2">
+          <input id="ringCustomColorInput" type="color" value="#14b8a6" class="w-10 h-9 rounded-lg border cursor-pointer bg-transparent" style="border-color: var(--border);" />
+          <span id="ringCustomHex" class="text-xs font-mono muted">#14b8a6</span>
+        </div>
+      </div>
+
+      <!-- Stylish Presets Panel -->
+      <div id="panelPresets" class="hidden surface-2 rounded-2xl p-3 space-y-2">
+        <p class="text-xs font-semibold muted">আকর্ষণীয় গ্রেডিয়েন্ট বেছে নিন:</p>
+        <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+          <button type="button" data-preset="sunset" class="preset-btn px-3 py-2 rounded-xl border flex items-center gap-2 cursor-pointer" style="background: var(--surface-solid); border-color: var(--border);">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #f97316, #ec4899, #8b5cf6);"></span> সানসেট
+          </button>
+          <button type="button" data-preset="ocean" class="preset-btn px-3 py-2 rounded-xl border flex items-center gap-2 cursor-pointer" style="background: var(--surface-solid); border-color: var(--border);">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #06b6d4, #3b82f6, #1d4ed8);"></span> ওশান ব্লু
+          </button>
+          <button type="button" data-preset="aurora" class="preset-btn px-3 py-2 rounded-xl border flex items-center gap-2 cursor-pointer" style="background: var(--surface-solid); border-color: var(--border);">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #10b981, #06b6d4, #8b5cf6);"></span> অরোরা
+          </button>
+          <button type="button" data-preset="neon" class="preset-btn px-3 py-2 rounded-xl border flex items-center gap-2 cursor-pointer" style="background: var(--surface-solid); border-color: var(--border);">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #f43f5e, #fbbf24, #22d3ee);"></span> সাইবার নিয়োন
+          </button>
+          <button type="button" data-preset="fire" class="preset-btn px-3 py-2 rounded-xl border flex items-center gap-2 cursor-pointer" style="background: var(--surface-solid); border-color: var(--border);">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #ef4444, #f97316, #fde047);"></span> ফায়ার গ্লো
+          </button>
+          <button type="button" data-preset="emerald" class="preset-btn px-3 py-2 rounded-xl border flex items-center gap-2 cursor-pointer" style="background: var(--surface-solid); border-color: var(--border);">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #22c55e, #14b8a6, #0ea5e9);"></span> এমারেল্ড
+          </button>
+        </div>
+      </div>
+
+      <!-- 8-Color Rainbow Mixer Panel -->
+      <div id="panelRainbowMix" class="hidden surface-2 rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold">পছন্দের ২–৮টি রঙ মিশিয়ে নিন:</p>
+          <div class="flex gap-1.5">
+            <button id="mixSelectAllBtn" type="button" class="text-[10px] font-bold underline cursor-pointer" style="color: var(--accent);">সবগুলো</button>
+            <button id="mixRandomBtn" type="button" class="text-[10px] font-bold underline cursor-pointer" style="color: var(--accent);">র‍্যান্ডম মিক্স</button>
+          </div>
+        </div>
+        <div id="rainbowMixChips" class="grid grid-cols-4 gap-2"></div>
+        <p class="text-[11px] muted">যতগুলো রঙ বেছে নেবেন, সবগুলো মিশিয়ে রিংয়ে সুন্দর গ্রেডিয়েন্ট তৈরি হবে।</p>
+      </div>
+
+      <!-- Floating Animation Toggle -->
+      <label class="flex items-center justify-between py-2 px-3 rounded-2xl surface-2 cursor-pointer select-none">
+        <span class="text-xs font-semibold">ফ্লোটিং অ্যানিমেশন (রঙ ঘুরতে থাকবে)</span>
+        <input id="ringAnimateToggle" type="checkbox" class="w-4 h-4 rounded accent-teal-600 cursor-pointer" />
+      </label>
+
+      <!-- AI Studio Dual-Beam Border Glow Controls -->
+      <div class="pt-3 border-t space-y-3" style="border-color: var(--border);">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold">এআই বর্ডার গ্লো (২টি রশ্মি)</p>
+            <p class="text-[11px] muted">বক্সের চারপাশ দিয়ে ২টি আলো বিপরীত কোণা থেকে ঘুরবে</p>
+          </div>
+          <input id="aiGlowToggle" type="checkbox" class="w-4 h-4 rounded accent-teal-600 cursor-pointer" checked />
+        </div>
+
+        <div id="aiGlowOptionsWrap" class="space-y-2.5">
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+            <button type="button" data-ai-preset="gemini" class="ai-preset-btn px-2 py-2 rounded-xl border cursor-pointer flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full" style="background: linear-gradient(135deg,#3b82f6,#a855f7);"></span>Gemini
+            </button>
+            <button type="button" data-ai-preset="cyan" class="ai-preset-btn px-2 py-2 rounded-xl border cursor-pointer flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full" style="background: linear-gradient(135deg,#06b6d4,#14b8a6);"></span>ওশান
+            </button>
+            <button type="button" data-ai-preset="rainbow" class="ai-preset-btn px-2 py-2 rounded-xl border cursor-pointer flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full" style="background: conic-gradient(#ef4444,#eab308,#22c55e,#3b82f6,#ec4899);"></span>রেইনবো
+            </button>
+            <button type="button" data-ai-preset="sunset" class="ai-preset-btn px-2 py-2 rounded-xl border cursor-pointer flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full" style="background: linear-gradient(135deg,#f97316,#ec4899);"></span>সানসেট
+            </button>
+            <button type="button" data-ai-preset="emerald" class="ai-preset-btn px-2 py-2 rounded-xl border cursor-pointer flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full" style="background: linear-gradient(135deg,#22c55e,#06b6d4);"></span>এমারেল্ড
+            </button>
+            <button type="button" data-ai-preset="custom" class="ai-preset-btn px-2 py-2 rounded-xl border cursor-pointer flex items-center justify-center gap-1.5">
+              🎨 কাস্টম ২টি
+            </button>
+          </div>
+
+          <div id="aiCustomBeamPickers" class="hidden surface-2 rounded-xl p-2.5 flex items-center justify-around gap-3 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <span class="font-semibold muted">রশ্মি ১:</span>
+              <input id="aiBeam1Input" type="color" value="#3b82f6" class="w-8 h-7 rounded border bg-transparent cursor-pointer" style="border-color: var(--border);" />
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <span class="font-semibold muted">রশ্মি ২:</span>
+              <input id="aiBeam2Input" type="color" value="#a855f7" class="w-8 h-7 rounded border bg-transparent cursor-pointer" style="border-color: var(--border);" />
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="muted font-semibold">ঘোরার গতি:</span>
+            <div class="inline-flex p-0.5 rounded-xl surface-2 gap-1 font-semibold">
+              <button type="button" data-ai-speed="8s" class="ai-speed-btn px-2.5 py-1 rounded-lg cursor-pointer">ধীর</button>
+              <button type="button" data-ai-speed="5.5s" class="ai-speed-btn px-2.5 py-1 rounded-lg cursor-pointer">স্বাভাবিক</button>
+              <button type="button" data-ai-speed="3s" class="ai-speed-btn px-2.5 py-1 rounded-lg cursor-pointer">দ্রুত</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="closeRingColorDoneBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold cursor-pointer hover:opacity-90" style="background: var(--accent); color: var(--accent-text);">
+        সম্পন্ন
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 modal-backdrop">
+    <div class="card rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl" style="background: var(--surface-solid);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">সেটিংস ও ব্যাকআপ</h3>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-xl surface-2 cursor-pointer hover:opacity-80" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block">
+            <span class="text-xs muted block mb-1">পড়া (মিনিট)</span>
+            <input id="settingStudy" type="number" min="1" max="120" value="25" class="w-full px-3 py-2 rounded-xl border text-center font-bold outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);" />
+          </label>
+          <label class="block">
+            <span class="text-xs muted block mb-1">বিরতি (মিনিট)</span>
+            <input id="settingShort" type="number" min="1" max="60" value="5" class="w-full px-3 py-2 rounded-xl border text-center font-bold outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);" />
+          </label>
+        </div>
+
+        <!-- Break Preset Templates inside Settings -->
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="muted font-semibold">বিরতি টেমপ্লেট:</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-break-preset="5" class="break-preset-btn px-3 py-1.5 rounded-lg border font-semibold cursor-pointer transition">৫ মি.</button>
+            <button type="button" data-break-preset="10" class="break-preset-btn px-3 py-1.5 rounded-lg border font-semibold cursor-pointer transition">১০ মি.</button>
+            <button type="button" data-break-preset="15" class="break-preset-btn px-3 py-1.5 rounded-lg border font-semibold cursor-pointer transition">১৫ মি.</button>
+          </div>
+        </div>
+
+        <!-- Direct button to Color & AI Glow customizer inside Settings -->
+        <button id="settingsOpenColorBtn" type="button" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between cursor-pointer hover:opacity-85" style="background: var(--surface-2); border-color: var(--border);">
+          <span class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background: conic-gradient(#ef4444, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444);"></span>
+            রিং কালার ও এআই গ্লো কাস্টমাইজ করুন
+          </span>
+          <span class="muted">→</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block">
+            <span class="text-xs muted block mb-1">দৈনিক সেশন লক্ষ্য</span>
+            <input id="settingDailyGoal" type="number" min="1" max="24" value="8" class="w-full px-3 py-2 rounded-xl border font-bold outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);" />
+          </label>
+          <label class="block">
+            <span class="text-xs muted block mb-1">এসএসসি পরীক্ষার তারিখ</span>
+            <input id="settingExamDate" type="date" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);" />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between py-2 border-y" style="border-color: var(--border);">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="soundEnabledCheckbox" type="checkbox" class="w-4 h-4 rounded accent-teal-600 cursor-pointer" checked />
+            <span class="font-medium">সেশন শেষে অ্যালার্ম বাজবে</span>
+          </label>
+          <div class="flex items-center gap-3">
+            <button id="testSoundBtn" type="button" class="text-xs font-semibold underline cursor-pointer" style="color: var(--accent);">পড়া টেস্ট</button>
+            <button id="testBreakAlarmBtn" type="button" class="text-xs font-semibold underline cursor-pointer" style="color: var(--break);">ব্রেক টেস্ট</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="exportJsonBtn" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer hover:opacity-85" style="background: var(--surface-2); border-color: var(--border);">
+            ব্যাকআপ ডাউনলোড (JSON)
+          </button>
+          <label class="flex-1 px-3 py-2 rounded-xl text-xs font-semibold border text-center cursor-pointer hover:opacity-85" style="background: var(--surface-2); border-color: var(--border);">
+            ব্যাকআপ রিস্টোর
+            <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="applySettingsBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold cursor-pointer hover:opacity-90" style="background: var(--accent); color: var(--accent-text);">
+          সেটিংস সেভ করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Continuous Loud Alarm Modal -->
+  <div id="alarmModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4 modal-backdrop">
+    <div class="card rounded-3xl max-w-sm w-full p-7 text-center space-y-5 shadow-2xl border-2" style="background: var(--surface-solid); border-color: var(--accent);">
+      <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center shadow-lg" style="background: var(--accent-soft); color: var(--accent);">
+        <svg class="w-11 h-11 bell-ringing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </div>
+      <div class="space-y-1.5">
+        <h3 id="alarmTitle" class="text-2xl font-extrabold">সময় শেষ!</h3>
+        <p id="alarmSubtitle" class="text-sm muted">২৫ মিনিট পড়া শেষ হয়েছে। অ্যালার্ম বন্ধ না করা পর্যন্ত বাজতে থাকবে।</p>
+      </div>
+      <button id="stopAlarmBtn" type="button" class="w-full py-4 rounded-2xl text-lg font-extrabold text-white bg-rose-600 hover:bg-rose-700 active:scale-[0.98] transition shadow-lg cursor-pointer">
+        অ্যালার্ম বন্ধ করুন
+      </button>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 modal-backdrop">
+    <div class="card rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl" style="background: var(--surface-solid);">
+      <h3 class="text-lg font-bold" id="confirmTitle">নিশ্চিত করুন</h3>
+      <p class="text-sm muted" id="confirmMessage"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border cursor-pointer" style="background: var(--surface-2); border-color: var(--border);">না, থাক</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">হ্যাঁ, রিসেট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Draggable Floating Mini-Timer (Prototype 3: AI Dual-Beam Card with spacious big digits) -->
+  <div id="floatingWidget" class="hidden fixed bottom-5 right-5 z-40 w-[282px] ai-glow-frame ai-glow-on shadow-2xl select-none touch-none">
+    <div class="ai-glow-inner overflow-hidden" style="background: var(--surface-solid);">
+      <div id="floatingDragHandle" class="flex items-center justify-between px-3.5 py-2 cursor-move border-b" style="background: var(--surface-2); border-color: var(--border);">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="fwLiveDot" class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent);"></span>
+          <span id="fwPhaseText" class="text-[11px] font-bold truncate">পড়াশোনা</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="fwPopoutBtn" type="button" class="p-1 rounded-lg hover:opacity-75 cursor-pointer" title="স্ক্রিনের বাইরে পপ-আউট করুন">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+          <button id="fwCloseBtn" type="button" class="p-1 rounded-lg hover:opacity-75 cursor-pointer" title="ফ্লোটিং উইন্ডো বন্ধ করুন">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="px-4 py-3.5 text-center space-y-2.5">
+        <div id="fwSubject" class="text-xs font-semibold muted truncate">গণিত / উচ্চতর গণিত</div>
+        <div id="fwTimeDisplay" class="timer-display text-[3.25rem] font-extrabold leading-none tracking-tight py-0.5">২৫:০০</div>
+        <div class="w-full h-2 rounded-full overflow-hidden surface-2">
+          <div id="fwProgressBar" class="h-full rounded-full transition-all duration-700" style="width: 0%; background: var(--accent);"></div>
+        </div>
+        <div class="flex items-center justify-center gap-2 pt-0.5">
+          <button id="fwResetBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer hover:opacity-80" style="background: var(--surface-2); border-color: var(--border);" title="রিসেট">↺</button>
+          <button id="fwStartPauseBtn" type="button" class="flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer hover:opacity-90" style="background: var(--accent); color: var(--accent-text);">শুরু করুন</button>
+          <button id="fwSkipBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer hover:opacity-80" style="background: var(--surface-2); border-color: var(--border);" title="পরবর্তী ধাপ">⏭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden canvas & video for universal OS-level Picture-in-Picture fallback -->
+  <canvas id="pipCanvas" width="760" height="420" class="hidden"></canvas>
+  <video id="pipVideo" muted playsinline class="hidden"></video>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none z-50 px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold border max-w-[92vw] text-center" style="background: var(--surface-solid); border-color: var(--border); color: var(--text);">
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'focusboard_ssc_v3';
+    const MAX_HISTORY_DAYS = 15;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 144;
+
+    const DEFAULT_TASKS = [
+      { id: 't1', subject: 'গণিত / উচ্চতর গণিত', topic: 'কঠিন অঙ্ক ও সৃজনশীল অনুশীলন', time: 'সকাল ৬:৩০ - ৮:৩০', target: 3, doneSessions: 0, completed: false },
+      { id: 't2', subject: 'পদার্থবিজ্ঞান / রসায়ন', topic: 'সূত্র রিভিশন ও গাণিতিক সমস্যা', time: 'সকাল ৯:০০ - ১১:০০', target: 3, doneSessions: 0, completed: false },
+      { id: 't3', subject: 'ইংরেজি / বাংলা', topic: 'গ্রামার, রাইটিং ও এমসিকিউ', time: 'বিকাল ৪:৩০ - ৬:০০', target: 2, doneSessions: 0, completed: false },
+      { id: 't4', subject: 'জীববিজ্ঞান / আইসিটি / বিজিএস', topic: 'পাঠ্যবই রিডিং ও বোর্ড প্রশ্ন', time: 'রাত ৭:৩০ - ৯:৩০', target: 3, doneSessions: 0, completed: false }
+    ];
+
+    const state = {
+      mode: 'study',
+      durations: { study: 25, short: 5, long: 15 },
+      dailyGoal: 8,
+      examDate: '',
+      remainingSeconds: 25 * 60,
+      isRunning: false,
+      timerId: null,
+      autoCycle: true,
+      soundEnabled: true,
+      bnDigits: true,
+      darkMode: false,
+      focusMode: false,
+      noiseMode: 'off', // off | soft | brown
+      cycleCount: 0,
+      totalCompletedSessions: 0,
+      totalFocusedMinutes: 0,
+      currentDateKey: '',
+      history: [], // max 15 days: [{ date: 'YYYY-MM-DD', sessions, minutes, tasksDone, totalTasks }]
+      endTimeMs: null,
+      ringStyle: 'default', // default | custom | rainbow | floating | preset | mix
+      ringCustomColor: '#14b8a6',
+      ringPreset: 'sunset',
+      ringMixColors: ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'],
+      ringAnimate: false,
+      aiGlowEnabled: true,
+      aiGlowPreset: 'gemini', // gemini | cyan | rainbow | sunset | emerald | custom
+      aiBeam1: '#3b82f6',
+      aiBeam2: '#a855f7',
+      aiGlowSpeed: '5.5s',
+      shieldEnabled: false,
+      shieldApps: [
+        { name: 'YouTube', blocked: true },
+        { name: 'Facebook', blocked: true },
+        { name: 'Instagram', blocked: true },
+        { name: 'TikTok', blocked: true },
+        { name: 'WhatsApp', blocked: false },
+        { name: 'Telegram', blocked: false },
+        { name: 'Free Fire / গেমস', blocked: true }
+      ],
+      shieldLeavesCount: 0,
+      setupDone: false,
+      wakeLockEnabled: true,
+      activeTaskId: 't1',
+      filter: 'all',
+      tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS))
+    };
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDateBn(dateKey) {
+      if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return dateKey || '';
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+      const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      if (state.bnDigits) {
+        return `${fmtNum(d)} ${bnMonths[m - 1] || m}, ${fmtNum(y)}`;
+      }
+      return `${d} ${enMonths[m - 1] || m}, ${y}`;
+    }
+
+    function rolloverDayIfNeeded() {
+      const todayKey = getTodayKey();
+      if (!state.currentDateKey) {
+        state.currentDateKey = todayKey;
+        return;
+      }
+      if (state.currentDateKey !== todayKey) {
+        // Archive previous day ONLY if there was any progress
+        if (state.totalCompletedSessions > 0 || state.totalFocusedMinutes > 0 || state.tasks.some(t => t.completed)) {
+          state.history = state.history.filter(h => h.date !== state.currentDateKey);
+          state.history.push({
+            date: state.currentDateKey,
+            sessions: state.totalCompletedSessions,
+            minutes: state.totalFocusedMinutes,
+            tasksDone: state.tasks.filter(t => t.completed).length,
+            totalTasks: state.tasks.length
+          });
+          // Keep at most 15 most recent days
+          state.history.sort((a, b) => a.date.localeCompare(b.date));
+          if (state.history.length > MAX_HISTORY_DAYS) {
+            state.history = state.history.slice(-MAX_HISTORY_DAYS);
+          }
+        }
+        // Reset daily counters cleanly without showing dates on the main screen
+        state.currentDateKey = todayKey;
+        state.totalCompletedSessions = 0;
+        state.totalFocusedMinutes = 0;
+        state.cycleCount = 0;
+        state.shieldLeavesCount = 0;
+        state.tasks.forEach(t => { t.doneSessions = 0; t.completed = false; });
+        saveState();
+      }
+    }
+
+    const bnMap = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    function fmtNum(val) {
+      const s = String(val);
+      return state.bnDigits ? s.replace(/\d/g, d => bnMap[Number(d)]) : s;
+    }
+
+    function fmtTime(totalSeconds) {
+      const safe = Math.max(0, Math.floor(totalSeconds));
+      const m = String(Math.floor(safe / 60)).padStart(2, '0');
+      const s = String(safe % 60).padStart(2, '0');
+      return fmtNum(`${m}:${s}`);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function drawClockTicks() {
+      const group = document.getElementById('clockTicks');
+      if (!group) return;
+      let html = '';
+      for (let i = 0; i < 60; i++) {
+        const angle = (i * 6) * Math.PI / 180;
+        const isMajor = i % 5 === 0;
+        const r1 = isMajor ? 118 : 124;
+        const r2 = 129;
+        const x1 = 170 + r1 * Math.cos(angle);
+        const y1 = 170 + r1 * Math.sin(angle);
+        const x2 = 170 + r2 * Math.cos(angle);
+        const y2 = 170 + r2 * Math.sin(angle);
+        html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--muted)" stroke-width="${isMajor ? 2.2 : 1.2}" stroke-linecap="round" />`;
+      }
+      group.innerHTML = html;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          durations: state.durations,
+          dailyGoal: state.dailyGoal,
+          examDate: state.examDate,
+          autoCycle: state.autoCycle,
+          soundEnabled: state.soundEnabled,
+          bnDigits: state.bnDigits,
+          darkMode: state.darkMode,
+          cycleCount: state.cycleCount,
+          totalCompletedSessions: state.totalCompletedSessions,
+          totalFocusedMinutes: state.totalFocusedMinutes,
+          currentDateKey: state.currentDateKey || getTodayKey(),
+          history: (Array.isArray(state.history) ? state.history.slice(-MAX_HISTORY_DAYS) : []),
+          ringStyle: state.ringStyle,
+          ringCustomColor: state.ringCustomColor,
+          ringPreset: state.ringPreset,
+          ringMixColors: state.ringMixColors,
+          ringAnimate: state.ringAnimate,
+          aiGlowEnabled: state.aiGlowEnabled,
+          aiGlowPreset: state.aiGlowPreset,
+          aiBeam1: state.aiBeam1,
+          aiBeam2: state.aiBeam2,
+          aiGlowSpeed: state.aiGlowSpeed,
+          shieldEnabled: state.shieldEnabled,
+          shieldApps: state.shieldApps,
+          shieldLeavesCount: state.shieldLeavesCount,
+          setupDone: state.setupDone,
+          wakeLockEnabled: state.wakeLockEnabled,
+          activeTaskId: state.activeTaskId,
+          tasks: state.tasks
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.durations) state.durations = p.durations;
+        if (typeof p.dailyGoal === 'number') state.dailyGoal = p.dailyGoal;
+        if (typeof p.examDate === 'string') state.examDate = p.examDate;
+        if (typeof p.autoCycle === 'boolean') state.autoCycle = p.autoCycle;
+        if (typeof p.soundEnabled === 'boolean') state.soundEnabled = p.soundEnabled;
+        if (typeof p.bnDigits === 'boolean') state.bnDigits = p.bnDigits;
+        if (typeof p.darkMode === 'boolean') state.darkMode = p.darkMode;
+        if (typeof p.cycleCount === 'number') state.cycleCount = p.cycleCount;
+        if (typeof p.totalCompletedSessions === 'number') state.totalCompletedSessions = p.totalCompletedSessions;
+        if (typeof p.totalFocusedMinutes === 'number') state.totalFocusedMinutes = p.totalFocusedMinutes;
+        if (Array.isArray(p.tasks) && p.tasks.length > 0) state.tasks = p.tasks;
+        if (typeof p.currentDateKey === 'string') state.currentDateKey = p.currentDateKey;
+        if (Array.isArray(p.history)) state.history = p.history.slice(-MAX_HISTORY_DAYS);
+        if (typeof p.ringStyle === 'string') state.ringStyle = p.ringStyle;
+        if (typeof p.ringCustomColor === 'string') state.ringCustomColor = p.ringCustomColor;
+        if (typeof p.ringPreset === 'string') state.ringPreset = p.ringPreset;
+        if (Array.isArray(p.ringMixColors) && p.ringMixColors.length > 0) state.ringMixColors = p.ringMixColors;
+        if (typeof p.ringAnimate === 'boolean') state.ringAnimate = p.ringAnimate;
+        if (typeof p.aiGlowEnabled === 'boolean') state.aiGlowEnabled = p.aiGlowEnabled;
+        if (typeof p.aiGlowPreset === 'string') state.aiGlowPreset = p.aiGlowPreset;
+        if (typeof p.aiBeam1 === 'string') state.aiBeam1 = p.aiBeam1;
+        if (typeof p.aiBeam2 === 'string') state.aiBeam2 = p.aiBeam2;
+        if (typeof p.aiGlowSpeed === 'string') state.aiGlowSpeed = p.aiGlowSpeed;
+        if (typeof p.shieldEnabled === 'boolean') state.shieldEnabled = p.shieldEnabled;
+        if (Array.isArray(p.shieldApps) && p.shieldApps.length > 0) state.shieldApps = p.shieldApps;
+        if (typeof p.shieldLeavesCount === 'number') state.shieldLeavesCount = p.shieldLeavesCount;
+        if (typeof p.setupDone === 'boolean') state.setupDone = p.setupDone;
+        if (typeof p.wakeLockEnabled === 'boolean') state.wakeLockEnabled = p.wakeLockEnabled;
+        if (p.activeTaskId) state.activeTaskId = p.activeTaskId;
+        if (state.mode === 'long') state.mode = 'short';
+        state.remainingSeconds = state.durations[state.mode] * 60;
+      } catch (e) {}
+      rolloverDayIfNeeded();
+    }
+
+    // Web Audio API: Chime + Ambient Noise Generator
+    let audioCtx = null;
+    let noiseNode = null;
+    let noiseGain = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    let alarmLoopId = null;
+    let alarmActive = false;
+    let pendingNextPhase = null; // { mode: 'short'|'long'|'study', autoStart: boolean }
+
+    function playBellPulse(type = 'done') {
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        // Pleasant, bright, loud resonant bell arpeggio (harmonic sine + soft triangle)
+        const pattern = type === 'break'
+          ? [587.33, 783.99, 987.77, 1174.66] // D5 - G5 - B5 - D6 (uplifting wake-back)
+          : [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]; // C5 - E5 - G5 - C6 (joyful loud bell chime)
+
+        pattern.forEach((freq, idx) => {
+          const startAt = now + idx * 0.16;
+
+          // Fundamental loud sine
+          const osc1 = ctx.createOscillator();
+          const gain1 = ctx.createGain();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, startAt);
+          gain1.gain.setValueAtTime(0.0001, startAt);
+          gain1.gain.exponentialRampToValueAtTime(0.52, startAt + 0.02);
+          gain1.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.65);
+          osc1.connect(gain1);
+          gain1.connect(ctx.destination);
+          osc1.start(startAt);
+          osc1.stop(startAt + 0.68);
+
+          // Harmonic overtone for bright ringing clarity (louder perceived volume)
+          const osc2 = ctx.createOscillator();
+          const gain2 = ctx.createGain();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 2, startAt);
+          gain2.gain.setValueAtTime(0.0001, startAt);
+          gain2.gain.exponentialRampToValueAtTime(0.22, startAt + 0.015);
+          gain2.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.38);
+          osc2.connect(gain2);
+          gain2.connect(ctx.destination);
+          osc2.start(startAt);
+          osc2.stop(startAt + 0.42);
+        });
+      } catch (e) {}
+    }
+
+    function playChime(type = 'done') {
+      if (!state.soundEnabled) return;
+      playBellPulse(type);
+    }
+
+    function speakBreakReminder(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices() || [];
+        const bnVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('bn'));
+        if (bnVoice) utter.voice = bnVoice;
+        utter.lang = bnVoice ? bnVoice.lang : 'bn-BD';
+        utter.rate = 0.98;
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function startContinuousAlarm(type, title, subtitle, nextPhase = null) {
+      stopContinuousAlarm(false);
+      pendingNextPhase = nextPhase;
+      alarmActive = true;
+
+      document.getElementById('alarmTitle').textContent = title;
+      document.getElementById('alarmSubtitle').textContent = subtitle;
+      document.getElementById('alarmModal').classList.remove('hidden');
+
+      // Pause ambient noise briefly while alarm rings so it stands out loudly
+      if (state.noiseMode !== 'off') {
+        try { if (noiseGain) noiseGain.gain.value = 0.02; } catch (e) {}
+      }
+
+      if (state.soundEnabled) {
+        playBellPulse(type);
+        if (type === 'break') {
+          speakBreakReminder('তোমার ব্রেক শেষ হয়েছে। এখন আবার পড়তে বসো, আবার পড়তে বসো!');
+        }
+        let pulseStep = 0;
+        alarmLoopId = setInterval(() => {
+          if (!alarmActive) return;
+          pulseStep += 1;
+          playBellPulse(type);
+          if (type === 'break' && pulseStep % 3 === 0) {
+            speakBreakReminder('তোমার ব্রেক শেষ হয়েছে। এখন আবার পড়তে বসো, আবার পড়তে বসো!');
+          }
+        }, 1550);
+      }
+    }
+
+    function stopContinuousAlarm(proceed = true) {
+      alarmActive = false;
+      if (alarmLoopId) {
+        clearInterval(alarmLoopId);
+        alarmLoopId = null;
+      }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      document.getElementById('alarmModal').classList.add('hidden');
+
+      // Restore ambient noise level if it was playing
+      if (state.noiseMode !== 'off') {
+        try { if (noiseGain) noiseGain.gain.value = state.noiseMode === 'brown' ? 0.14 : 0.1; } catch (e) {}
+      }
+
+      if (proceed && pendingNextPhase) {
+        const next = pendingNextPhase;
+        pendingNextPhase = null;
+        switchMode(next.mode, true);
+        if (next.autoStart) {
+          startTimer();
+        }
+      } else {
+        pendingNextPhase = null;
+      }
+    }
+
+    function stopAmbientNoise() {
+      if (noiseNode) {
+        try { noiseNode.stop(); noiseNode.disconnect(); } catch (e) {}
+        noiseNode = null;
+      }
+      if (noiseGain) {
+        try { noiseGain.disconnect(); } catch (e) {}
+        noiseGain = null;
+      }
+    }
+
+    function setAmbientNoise(mode) {
+      state.noiseMode = mode;
+      stopAmbientNoise();
+      updateNoiseButtons();
+      if (mode === 'off') return;
+
+      try {
+        const ctx = getAudioCtx();
+        const bufferSize = 2 * ctx.sampleRate;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = buffer.getChannelData(0);
+
+        if (mode === 'brown') {
+          let lastOut = 0.0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            output[i] = (lastOut + (0.02 * white)) / 1.02;
+            lastOut = output[i];
+            output[i] *= 3.2;
+          }
+        } else {
+          // Soft pink-like breeze
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            output[i] = (b0 + b1 + b2 + white * 0.02) * 1.4;
+          }
+        }
+
+        noiseNode = ctx.createBufferSource();
+        noiseNode.buffer = buffer;
+        noiseNode.loop = true;
+
+        noiseGain = ctx.createGain();
+        noiseGain.gain.value = mode === 'brown' ? 0.14 : 0.1;
+
+        noiseNode.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noiseNode.start();
+      } catch (e) {
+        state.noiseMode = 'off';
+        updateNoiseButtons();
+      }
+    }
+
+    function updateNoiseButtons() {
+      document.querySelectorAll('.noise-btn').forEach(btn => {
+        const active = btn.dataset.noise === state.noiseMode;
+        if (active) {
+          btn.style.background = 'var(--accent-soft)';
+          btn.style.borderColor = 'var(--accent)';
+          btn.style.color = 'var(--accent)';
+        } else {
+          btn.style.background = 'var(--surface-2)';
+          btn.style.borderColor = 'var(--border)';
+          btn.style.color = 'var(--muted)';
+        }
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      document.getElementById('sunIcon').classList.toggle('hidden', !state.darkMode);
+      document.getElementById('moonIcon').classList.toggle('hidden', state.darkMode);
+    }
+
+    function updateExamCountdown() {
+      const label = document.getElementById('examCountdownLabel');
+      if (!state.examDate) {
+        label.textContent = 'পরীক্ষার তারিখ সেট করুন';
+        return;
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(state.examDate + 'T00:00:00');
+      const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      if (diffDays > 0) {
+        label.textContent = `পরীক্ষা বাকি: ${fmtNum(diffDays)} দিন`;
+      } else if (diffDays === 0) {
+        label.textContent = 'আজ পরীক্ষা! শুভকামনা';
+      } else {
+        label.textContent = 'পরীক্ষার তারিখ আপডেট করুন';
+      }
+    }
+
+    function updateTimerUI() {
+      const total = Math.max(1, state.durations[state.mode] * 60);
+      const progress = Math.min(1, Math.max(0, 1 - state.remainingSeconds / total));
+      const offset = RING_CIRCUMFERENCE * (1 - progress);
+
+      let color = 'var(--accent)';
+      let soft = 'var(--accent-soft)';
+      let label = 'মনোযোগ দিয়ে পড়ার সময়';
+      if (state.mode !== 'study') {
+        color = 'var(--break)';
+        soft = 'var(--break-soft)';
+        label = `${fmtNum(state.durations.short)} মিনিটের বিরতি`;
+      }
+
+      const ring = document.getElementById('progressRing');
+      ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+      ring.style.strokeDashoffset = String(offset);
+      const customStroke = typeof getRingStrokeInfo === 'function' ? getRingStrokeInfo(color) : { stroke: color, cssBg: color };
+      ring.style.stroke = customStroke.stroke;
+      if (state.isRunning) {
+        ring.setAttribute('filter', 'url(#ringGlow)');
+      } else {
+        ring.removeAttribute('filter');
+      }
+
+      const badge = document.getElementById('phaseBadge');
+      badge.style.background = soft;
+      badge.style.color = color;
+      badge.textContent = label;
+
+      const startBtn = document.getElementById('startPauseBtn');
+      startBtn.style.background = color;
+      startBtn.style.color = (state.mode === 'study' && state.darkMode) ? '#042f2e' : '#ffffff';
+
+      const liveDot = document.getElementById('liveDot');
+      liveDot.style.background = state.isRunning ? color : 'var(--muted)';
+      liveDot.classList.toggle('pulse-dot', state.isRunning);
+
+      document.getElementById('timerDisplay').textContent = fmtTime(state.remainingSeconds);
+      document.title = `${fmtTime(state.remainingSeconds)} • ${state.mode === 'study' ? 'পড়া' : 'বিরতি'} | FocusBoard SSC`;
+
+      document.getElementById('playIcon').classList.toggle('hidden', state.isRunning);
+      document.getElementById('pauseIcon').classList.toggle('hidden', !state.isRunning);
+      document.getElementById('startPauseText').textContent = state.isRunning ? 'থামান' : 'শুরু করুন';
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const m = btn.dataset.mode;
+        const active = m === state.mode;
+        btn.textContent = m === 'study'
+          ? `পড়া (${fmtNum(state.durations.study)} মি.)`
+          : `বিরতি (${fmtNum(state.durations.short)} মি.)`;
+        btn.style.background = active ? 'var(--surface-solid)' : 'transparent';
+        btn.style.color = active ? color : 'var(--muted)';
+        btn.style.boxShadow = active ? '0 2px 6px rgba(0,0,0,0.08)' : 'none';
+      });
+
+      const dots = document.getElementById('cycleDots').children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].style.background = i < state.cycleCount ? 'var(--accent)' : 'var(--surface-2)';
+        dots[i].style.borderColor = i < state.cycleCount ? 'var(--accent)' : 'var(--border)';
+      }
+      const displaySession = Math.min(4, state.cycleCount + (state.mode === 'study' ? 1 : 0)) || 4;
+      document.getElementById('cycleText').textContent = `সেশন ${fmtNum(displaySession)} / ${fmtNum(4)}`;
+
+      // Sync Floating Window (In-App Widget, Document PiP, or Canvas PiP)
+      if (typeof syncFloatingViews === 'function') syncFloatingViews(color, soft, label, progress);
+      if (typeof renderShieldUI === 'function') renderShieldUI();
+    }
+
+    function updateStatsUI() {
+      const doneTasks = state.tasks.filter(t => t.completed).length;
+      const pct = Math.min(100, Math.round((state.totalCompletedSessions / Math.max(1, state.dailyGoal)) * 100));
+      const remainingForLong = 4 - (state.cycleCount % 4);
+
+      document.getElementById('statSessions').textContent = fmtNum(state.totalCompletedSessions);
+      document.getElementById('goalSessionsLabel').textContent = fmtNum(state.dailyGoal);
+      document.getElementById('goalPercentBadge').textContent = `${fmtNum(pct)}%`;
+      document.getElementById('dailyGoalBar').style.width = `${pct}%`;
+
+      const hrs = Math.floor(state.totalFocusedMinutes / 60);
+      const mins = state.totalFocusedMinutes % 60;
+      document.getElementById('statMinutes').textContent = hrs > 0
+        ? `${fmtNum(hrs)} ঘ. ${fmtNum(mins)} মি.`
+        : `${fmtNum(mins)} মি.`;
+      document.getElementById('statTasksDone').textContent = `${fmtNum(doneTasks)} / ${fmtNum(state.tasks.length)}`;
+      document.getElementById('statNextLong').textContent = `${fmtNum(state.durations.short)} মিনিট`;
+
+      // Subject Breakdown bars
+      const breakdown = document.getElementById('subjectBreakdown');
+      if (state.tasks.length === 0) {
+        breakdown.innerHTML = '<p class="text-xs muted">এখনো কোনো বিষয় যোগ করা হয়নি।</p>';
+        return;
+      }
+      breakdown.innerHTML = state.tasks.slice(0, 5).map(t => {
+        const tp = Math.min(100, Math.round((t.doneSessions / Math.max(1, t.target)) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="font-semibold truncate">${escapeHtml(t.subject)}</span>
+              <span class="muted shrink-0">${fmtNum(t.doneSessions)}/${fmtNum(t.target)} (${fmtNum(tp)}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden surface-2">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${tp}%; background: ${t.completed ? 'var(--break)' : 'var(--accent)'};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActiveSubjectSelect() {
+      const select = document.getElementById('activeSubjectSelect');
+      if (!state.tasks.some(t => t.id === state.activeTaskId) && state.tasks.length > 0) {
+        state.activeTaskId = state.tasks[0].id;
+      }
+      select.innerHTML = '';
+      if (state.tasks.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'সাধারণ পড়াশোনা';
+        select.appendChild(opt);
+        return;
+      }
+      state.tasks.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.subject;
+        if (t.id === state.activeTaskId) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderRoutineTable() {
+      const tbody = document.getElementById('routineTableBody');
+      const filtered = state.tasks.filter(t => {
+        if (state.filter === 'pending') return !t.completed;
+        if (state.filter === 'done') return t.completed;
+        return true;
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === state.filter;
+        btn.style.background = active ? 'var(--surface-solid)' : 'transparent';
+        btn.style.color = active ? 'var(--text)' : 'var(--muted)';
+        btn.style.boxShadow = active ? '0 1px 3px rgba(0,0,0,0.08)' : 'none';
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 px-4 text-center muted text-sm">
+              এই তালিকায় কোনো বিষয় নেই। “নতুন বিষয়” বাটনে ক্লিক করে রুটিন সাজিয়ে নিন।
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(task => {
+        const isSelected = task.id === state.activeTaskId;
+        const pct = Math.min(100, Math.round((task.doneSessions / Math.max(1, task.target)) * 100));
+        return `
+          <tr class="transition" style="${isSelected ? 'background: var(--accent-soft);' : ''}">
+            <td class="py-3.5 px-4 text-center">
+              <input type="checkbox" data-action="toggle" data-id="${escapeHtml(task.id)}" ${task.completed ? 'checked' : ''} class="w-4 h-4 rounded cursor-pointer accent-teal-600" aria-label="সম্পন্ন চিহ্নিত করুন" />
+            </td>
+            <td class="py-3.5 px-3 whitespace-nowrap text-xs sm:text-sm ${task.completed ? 'line-through muted' : 'text-sec font-medium'}">
+              ${escapeHtml(fmtNum(task.time))}
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="font-semibold ${task.completed ? 'line-through muted' : ''}">${escapeHtml(task.subject)}</div>
+              <div class="text-xs muted ${task.completed ? 'line-through' : ''}">${escapeHtml(task.topic)}</div>
+            </td>
+            <td class="py-3.5 px-3 text-center">
+              <div class="inline-flex flex-col items-center gap-1 min-w-[92px]">
+                <span class="text-xs font-bold">${fmtNum(task.doneSessions)} / ${fmtNum(task.target)}</span>
+                <div class="w-20 h-1.5 rounded-full overflow-hidden surface-2">
+                  <div class="h-full rounded-full transition-all" style="width: ${pct}%; background: ${task.completed ? 'var(--break)' : 'var(--accent)'};"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-action="focus" data-id="${escapeHtml(task.id)}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition hover:opacity-90" style="background: var(--accent); color: var(--accent-text);">
+                  পড়ুন
+                </button>
+                <button type="button" data-action="edit" data-id="${escapeHtml(task.id)}" class="p-1.5 rounded-lg border cursor-pointer hover:opacity-80" style="background: var(--surface-solid); border-color: var(--border);" title="এডিট">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(task.id)}" class="p-1.5 rounded-lg border cursor-pointer hover:opacity-80 text-rose-500" style="background: var(--surface-solid); border-color: var(--border);" title="মুছে ফেলুন">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      state.endTimeMs = null;
+      state.isRunning = false;
+    }
+
+    function tickTimer() {
+      if (!state.isRunning || !state.endTimeMs) return;
+      const leftMs = state.endTimeMs - Date.now();
+      const leftSec = Math.max(0, Math.ceil(leftMs / 1000));
+      if (leftSec !== state.remainingSeconds) {
+        state.remainingSeconds = leftSec;
+        updateTimerUI();
+      }
+      if (leftMs <= 0) {
+        handlePhaseComplete();
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.isRunning = true;
+      state.endTimeMs = Date.now() + state.remainingSeconds * 1000;
+      state.timerId = setInterval(tickTimer, 400);
+      updateTimerUI();
+    }
+
+    let leftDuringStudy = false;
+    let leaveNotifTimer = null;
+
+    function isAnyFloatingOpen() {
+      const fw = document.getElementById('floatingWidget');
+      const pipOpen = (typeof pipWindow !== 'undefined' && pipWindow && !pipWindow.closed);
+      const vPipOpen = (typeof videoPipActive !== 'undefined' && videoPipActive);
+      const inAppFloatOpen = Boolean(fw && !fw.classList.contains('hidden'));
+      return Boolean(pipOpen || vPipOpen || inAppFloatOpen);
+    }
+
+    async function sendSystemNotification(title, body, tag = 'focusboard-alert') {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+      const options = {
+        body,
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag,
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [220, 100, 220]
+      };
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, options);
+            return true;
+          }
+        }
+      } catch (e) {}
+      try {
+        const n = new Notification(title, options);
+        n.onclick = () => { window.focus(); n.close(); };
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateNotifPermUI() {
+      const statusEl = document.getElementById('notifPermStatus');
+      const btn = document.getElementById('enableNotifBtn');
+      if (!statusEl || !btn) return;
+      if (!('Notification' in window)) {
+        statusEl.textContent = 'এই ব্রাউজারে সিস্টেম নোটিফিকেশন সাপোর্ট নেই';
+        btn.disabled = true;
+        btn.classList.add('opacity-50');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        statusEl.textContent = 'চালু আছে ✓ — বাইরে গেলে ফোনে নোটিফিকেশন আসবে';
+        btn.textContent = 'চালু আছে';
+        btn.style.background = 'var(--accent-soft)';
+        btn.style.color = 'var(--accent)';
+      } else if (Notification.permission === 'denied') {
+        statusEl.textContent = 'ব্লক করা আছে — ব্রাউজার সেটিংস থেকে Allow করুন';
+        btn.textContent = 'ব্লকড';
+        btn.style.background = 'var(--surface-solid)';
+        btn.style.color = 'var(--muted)';
+      } else {
+        statusEl.textContent = 'অ্যাপ ছেড়ে বের হলে ফোনে মেসেজ/নোটিফিকেশন আসবে';
+        btn.textContent = 'চালু করুন';
+        btn.style.background = 'var(--accent)';
+        btn.style.color = 'var(--accent-text)';
+      }
+    }
+
+    function scheduleLeaveNotificationIfBothClosed() {
+      if (leaveNotifTimer) clearTimeout(leaveNotifTimer);
+      if (!state.isRunning || state.mode !== 'study' || !state.shieldEnabled) return;
+      // Trigger ONLY when BOTH the main app is hidden AND no floating window is open!
+      if (!document.hidden || isAnyFloatingOpen()) return;
+      leftDuringStudy = true;
+      leaveNotifTimer = setTimeout(() => {
+        if (!document.hidden || isAnyFloatingOpen() || !state.isRunning || state.mode !== 'study' || !state.shieldEnabled) return;
+        sendSystemNotification(
+          'পড়তে বসো! সামনে এসএসসি পরীক্ষা',
+          `তোমার আব্বু তোমার জন্য রেগে আছে। ফিরে এসে বাকি ${fmtTime(state.remainingSeconds)} শেষ করো!`,
+          'ssc-focus-leave'
+        );
+      }, 1200);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        scheduleLeaveNotificationIfBothClosed();
+      } else {
+        if (leaveNotifTimer) { clearTimeout(leaveNotifTimer); leaveNotifTimer = null; }
+        if (state.isRunning) tickTimer();
+        if (leftDuringStudy && state.isRunning && state.mode === 'study' && state.shieldEnabled) {
+          leftDuringStudy = false;
+          state.shieldLeavesCount += 1;
+          saveState();
+          document.getElementById('distractionAlertText').textContent =
+            `পড়তে বসো! সামনে এসএসসি পরীক্ষা — তোমার আব্বু তোমার জন্য রেগে আছে। (বাইরে যাওয়া: ${fmtNum(state.shieldLeavesCount)} বার)`;
+          document.getElementById('distractionAlertModal').classList.remove('hidden');
+          renderShieldUI();
+        }
+      }
+    });
+
+    function switchMode(newMode, resetTime = true) {
+      stopTimer();
+      state.mode = newMode;
+      if (resetTime) {
+        state.remainingSeconds = state.durations[newMode] * 60;
+      }
+      updateTimerUI();
+    }
+
+    function handlePhaseComplete() {
+      stopTimer();
+      if (state.mode === 'study') {
+        state.totalCompletedSessions += 1;
+        state.totalFocusedMinutes += state.durations.study;
+        state.cycleCount = (state.cycleCount + 1) % 4;
+        const activeTask = state.tasks.find(t => t.id === state.activeTaskId);
+        if (activeTask) {
+          activeTask.doneSessions += 1;
+          if (activeTask.doneSessions >= activeTask.target) {
+            activeTask.completed = true;
+          }
+        }
+        const nextMode = 'short';
+        const nextLabel = `${fmtNum(state.durations.short)} মিনিটের বিরতি`;
+
+        renderRoutineTable();
+        updateStatsUI();
+        saveState();
+
+        sendSystemNotification(
+          `${fmtNum(state.durations.study)} মিনিট পড়া শেষ!`,
+          `দারুণ কাজ করেছো! এখন ${nextLabel} নাও।`,
+          'ssc-timer-done'
+        );
+        startContinuousAlarm(
+          'done',
+          `${fmtNum(state.durations.study)} মিনিট পড়া শেষ!`,
+          `দারুণ কাজ করেছেন! এখন ${nextLabel} নিন। অ্যালার্ম বন্ধ করতে নিচের বাটনে চাপ দিন।`,
+          { mode: nextMode, autoStart: state.autoCycle }
+        );
+      } else {
+        saveState();
+        updateStatsUI();
+        sendSystemNotification(
+          'তোমার ব্রেক শেষ হয়েছে!',
+          'এখন আবার পড়তে বসো, আবার পড়তে বসো! সামনে এসএসসি পরীক্ষা।',
+          'ssc-break-done'
+        );
+        startContinuousAlarm(
+          'break',
+          'তোমার ব্রেক শেষ হয়েছে!',
+          'এখন আবার পড়তে বসো, আবার পড়তে বসো! অ্যালার্ম বন্ধ করতে নিচের বাটনে চাপ দিন।',
+          { mode: 'study', autoStart: state.autoCycle }
+        );
+      }
+    }
+
+    function renderAll() {
+      applyTheme();
+      updateExamCountdown();
+      updateNoiseButtons();
+      const db = document.getElementById('digitBadge'); if (db) db.textContent = state.bnDigits ? 'বাংলা' : 'EN';
+      document.getElementById('autoCycleToggle').checked = state.autoCycle;
+      document.getElementById('settingStudy').value = state.durations.study;
+      document.getElementById('settingShort').value = state.durations.short;
+      syncBreakPresetUI();
+      document.getElementById('settingDailyGoal').value = state.dailyGoal;
+      document.getElementById('settingExamDate').value = state.examDate;
+      document.getElementById('soundEnabledCheckbox').checked = state.soundEnabled;
+
+      renderActiveSubjectSelect();
+      renderRoutineTable();
+      updateStatsUI();
+      updateTimerUI();
+    }
+
+    // Event Bindings
+    document.getElementById('startPauseBtn').addEventListener('click', () => {
+      if (state.isRunning) {
+        stopTimer();
+        updateTimerUI();
+      } else {
+        try { getAudioCtx(); } catch (e) {}
+        startTimer();
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      stopTimer();
+      state.remainingSeconds = state.durations[state.mode] * 60;
+      updateTimerUI();
+      showToast('টাইমার রিসেট করা হয়েছে।');
+    });
+
+    document.getElementById('skipBtn').addEventListener('click', () => {
+      const next = state.mode === 'study' ? 'short' : 'study';
+      switchMode(next, true);
+      showToast(next === 'study' ? 'পড়াশোনার মোডে যাওয়া হলো।' : 'বিরতির মোডে যাওয়া হলো।');
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchMode(btn.dataset.mode, true));
+    });
+
+    document.querySelectorAll('.noise-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setAmbientNoise(btn.dataset.noise);
+        showToast(btn.dataset.noise === 'off' ? 'ফোকাস সাউন্ড বন্ধ করা হয়েছে।' : 'ফোকাস সাউন্ড চালু হয়েছে।');
+      });
+    });
+
+    document.getElementById('activeSubjectSelect').addEventListener('change', (e) => {
+      state.activeTaskId = e.target.value;
+      renderRoutineTable();
+      saveState();
+    });
+
+    document.getElementById('autoCycleToggle').addEventListener('change', (e) => {
+      state.autoCycle = e.target.checked;
+      saveState();
+    });
+
+    document.getElementById('digitToggleBtn').addEventListener('click', () => {
+      state.bnDigits = !state.bnDigits;
+      renderAll();
+      saveState();
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      updateTimerUI();
+      saveState();
+    });
+
+    document.getElementById('focusModeBtn').addEventListener('click', () => {
+      state.focusMode = !state.focusMode;
+      document.getElementById('appRoot').classList.toggle('focus-overlay', state.focusMode);
+      document.getElementById('focusModeLabel').textContent = state.focusMode ? 'স্বাভাবিক ভিউ' : 'বড় ঘড়ি ফোকাস মোড';
+      if (state.focusMode) showToast('বড় ঘড়ি ফোকাস মোড চালু হয়েছে।');
+    });
+
+    // Settings modal
+    const settingsModal = document.getElementById('settingsModal');
+    const openSettings = () => settingsModal.classList.remove('hidden');
+    const closeSettings = () => settingsModal.classList.add('hidden');
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+    document.getElementById('examCountdownBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+    settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettings(); });
+
+    document.getElementById('stopAlarmBtn').addEventListener('click', () => {
+      stopContinuousAlarm(true);
+      showToast('অ্যালার্ম বন্ধ করা হয়েছে।');
+    });
+
+    document.getElementById('testBreakAlarmBtn').addEventListener('click', () => {
+      state.soundEnabled = true;
+      document.getElementById('soundEnabledCheckbox').checked = true;
+      closeSettings();
+      startContinuousAlarm(
+        'break',
+        'তোমার ব্রেক শেষ হয়েছে!',
+        'এখন আবার পড়তে বসো, আবার পড়তে বসো! বন্ধ করতে নিচের বাটনে চাপ দিন।',
+        null
+      );
+    });
+
+    document.getElementById('testSoundBtn').addEventListener('click', () => {
+      state.soundEnabled = true;
+      document.getElementById('soundEnabledCheckbox').checked = true;
+      closeSettings();
+      startContinuousAlarm(
+        'done',
+        'টেস্ট অ্যালার্ম বাজছে!',
+        '২৫ মিনিট শেষ হলে ঠিক এভাবেই জোরে বাজবে যতক্ষণ না আপনি বন্ধ করছেন।',
+        null
+      );
+    });
+
+    document.getElementById('applySettingsBtn').addEventListener('click', () => {
+      const s = Math.max(1, Math.min(120, parseInt(document.getElementById('settingStudy').value, 10) || 25));
+      const b = Math.max(1, Math.min(60, parseInt(document.getElementById('settingShort').value, 10) || 5));
+      const l = b;
+      const g = Math.max(1, Math.min(24, parseInt(document.getElementById('settingDailyGoal').value, 10) || 8));
+      state.durations = { study: s, short: b, long: l };
+      state.dailyGoal = g;
+      state.examDate = document.getElementById('settingExamDate').value;
+      state.soundEnabled = document.getElementById('soundEnabledCheckbox').checked;
+      stopTimer();
+      state.remainingSeconds = state.durations[state.mode] * 60;
+      closeSettings();
+      renderAll();
+      saveState();
+      showToast('সেটিংস সফলভাবে সেভ হয়েছে।');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'focusboard-ssc-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('ব্যাকআপ ফাইল ডাউনলোড হচ্ছে।');
+      } catch (e) {
+        showToast('ব্যাকআপ তৈরি করা যায়নি।');
+      }
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const p = JSON.parse(String(reader.result));
+          if (Array.isArray(p.tasks)) state.tasks = p.tasks;
+          if (p.durations) state.durations = p.durations;
+          if (typeof p.dailyGoal === 'number') state.dailyGoal = p.dailyGoal;
+          if (typeof p.examDate === 'string') state.examDate = p.examDate;
+          if (typeof p.totalCompletedSessions === 'number') state.totalCompletedSessions = p.totalCompletedSessions;
+          if (typeof p.totalFocusedMinutes === 'number') state.totalFocusedMinutes = p.totalFocusedMinutes;
+          if (Array.isArray(p.history)) state.history = p.history.slice(-MAX_HISTORY_DAYS);
+          state.remainingSeconds = state.durations[state.mode] * 60;
+          renderAll();
+          saveState();
+          closeSettings();
+          showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+        } catch (err) {
+          showToast('সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন।');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Filters
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        renderRoutineTable();
+      });
+    });
+
+    // Add / Edit Task Form
+    const form = document.getElementById('addTaskForm');
+    document.getElementById('toggleAddFormBtn').addEventListener('click', () => {
+      document.getElementById('taskEditId').value = '';
+      document.getElementById('taskSubject').value = '';
+      document.getElementById('taskTopic').value = '';
+      document.getElementById('taskTime').value = '';
+      document.getElementById('taskTarget').value = 2;
+      document.getElementById('saveTaskBtn').textContent = 'সেভ করুন';
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) document.getElementById('taskSubject').focus();
+    });
+
+    document.getElementById('cancelTaskBtn').addEventListener('click', () => form.classList.add('hidden'));
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('taskEditId').value.trim();
+      const subject = document.getElementById('taskSubject').value.trim();
+      const topic = document.getElementById('taskTopic').value.trim();
+      const time = document.getElementById('taskTime').value.trim();
+      const target = Math.max(1, Math.min(16, parseInt(document.getElementById('taskTarget').value, 10) || 2));
+      if (!subject || !topic || !time) return;
+
+      if (editId) {
+        const task = state.tasks.find(t => t.id === editId);
+        if (task) {
+          task.subject = subject;
+          task.topic = topic;
+          task.time = time;
+          task.target = target;
+          showToast('রুটিন আপডেট হয়েছে।');
+        }
+      } else {
+        const newTask = { id: 't_' + Date.now(), subject, topic, time, target, doneSessions: 0, completed: false };
+        state.tasks.push(newTask);
+        state.activeTaskId = newTask.id;
+        showToast('নতুন বিষয় যোগ হয়েছে।');
+      }
+
+      form.classList.add('hidden');
+      renderActiveSubjectSelect();
+      renderRoutineTable();
+      updateStatsUI();
+      saveState();
+    });
+
+    document.getElementById('routineTableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+
+      if (action === 'focus') {
+        state.activeTaskId = id;
+        renderActiveSubjectSelect();
+        renderRoutineTable();
+        switchMode('study', true);
+        startTimer();
+        saveState();
+        showToast(`“${task.subject}” শুরু হয়েছে!`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'edit') {
+        document.getElementById('taskEditId').value = task.id;
+        document.getElementById('taskSubject').value = task.subject;
+        document.getElementById('taskTopic').value = task.topic;
+        document.getElementById('taskTime').value = task.time;
+        document.getElementById('taskTarget').value = task.target;
+        document.getElementById('saveTaskBtn').textContent = 'আপডেট করুন';
+        form.classList.remove('hidden');
+        document.getElementById('taskSubject').focus();
+      } else if (action === 'delete') {
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        if (state.activeTaskId === id) state.activeTaskId = state.tasks[0]?.id || '';
+        renderActiveSubjectSelect();
+        renderRoutineTable();
+        updateStatsUI();
+        saveState();
+        showToast('বিষয়টি মুছে ফেলা হয়েছে।');
+      }
+    });
+
+    document.getElementById('routineTableBody').addEventListener('change', (e) => {
+      const chk = e.target.closest('input[data-action="toggle"]');
+      if (!chk) return;
+      const task = state.tasks.find(t => t.id === chk.dataset.id);
+      if (!task) return;
+      task.completed = chk.checked;
+      renderRoutineTable();
+      updateStatsUI();
+      saveState();
+    });
+
+    document.getElementById('resetDayQuickBtn').addEventListener('click', () => {
+      openConfirm(
+        'আজকের হিসাব রিসেট করবেন?',
+        'এতে আজকের সম্পন্ন সেশন, মোট পড়ার সময় এবং সম্পন্ন টিকচিহ্ন শূন্য হবে। আপনার রুটিনের বিষয়গুলো ঠিক থাকবে।',
+        () => {
+          stopTimer();
+          state.totalCompletedSessions = 0;
+          state.totalFocusedMinutes = 0;
+          state.cycleCount = 0;
+          state.tasks.forEach(t => { t.doneSessions = 0; t.completed = false; });
+          state.remainingSeconds = state.durations[state.mode] * 60;
+          renderAll();
+          saveState();
+          showToast('নতুন দিনের হিসাব শুরু হয়েছে!');
+        }
+      );
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        document.getElementById('startPauseBtn').click();
+      } else if (e.key === 'f' || e.key === 'F') {
+        document.getElementById('focusModeBtn').click();
+      } else if (e.key === 'r' || e.key === 'R') {
+        document.getElementById('resetBtn').click();
+      } else if (e.key === 'p' || e.key === 'P') {
+        launchFloatingWindow(false);
+      }
+    });
+
+    // ==================== Floating Window / PiP System ====================
+    let pipWindow = null;
+    let videoPipActive = false;
+    let pipAnimTimer = null;
+    let pipAngleRad = 0;
+
+    function getActiveSubjectName() {
+      const task = state.tasks.find(t => t.id === state.activeTaskId);
+      return task ? task.subject : 'সাধারণ পড়াশোনা';
+    }
+
+    function getPipBeamColors() {
+      if (state.aiGlowPreset === 'rainbow') {
+        return ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
+      }
+      if (state.aiGlowPreset === 'custom') {
+        return [state.aiBeam1 || '#3b82f6', state.aiBeam2 || '#a855f7'];
+      }
+      if (AI_BEAM_PRESETS && AI_BEAM_PRESETS[state.aiGlowPreset]) {
+        return AI_BEAM_PRESETS[state.aiGlowPreset];
+      }
+      return ['#3b82f6', '#ec4899'];
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function setupPipMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        const subj = getActiveSubjectName();
+        const phase = state.mode === 'study' ? 'পড়াশোনা চলছে' : 'বিরতি চলছে';
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `${fmtTime(state.remainingSeconds)} • FocusBoard SSC`,
+          artist: `${phase} — ${subj}`,
+          album: 'FocusBoard SSC',
+          artwork: [
+            { src: './icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: './icon-512.png', sizes: '512x512', type: 'image/png' }
+          ]
+        });
+        navigator.mediaSession.playbackState = state.isRunning ? 'playing' : 'paused';
+        navigator.mediaSession.setActionHandler('play', () => {
+          if (!state.isRunning) {
+            try { getAudioCtx(); } catch (e) {}
+            startTimer();
+          }
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+          if (state.isRunning) {
+            stopTimer();
+            updateTimerUI();
+          }
+        });
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
+          document.getElementById('resetBtn').click();
+        });
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
+          document.getElementById('skipBtn').click();
+        });
+      } catch (e) {}
+    }
+
+    function drawPipCanvas(color, label, progress) {
+      const canvas = document.getElementById('pipCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = 2;
+      const w = canvas.width / dpr;   // 380 logical px
+      const h = canvas.height / dpr;  // 210 logical px
+      const isDark = state.darkMode;
+      const isStudy = state.mode === 'study';
+
+      const beams = getPipBeamColors();
+      const b1 = beams[0] || '#3b82f6';
+      const b2 = beams[beams.length - 1] || '#a855f7';
+      const accent = isStudy ? (isDark ? '#14b8a6' : '#0f766e') : (isDark ? '#60a5fa' : '#2563eb');
+      const fontFamily = '"Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif';
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Outer backdrop
+      ctx.fillStyle = isDark ? '#050914' : '#e8eef6';
+      ctx.fillRect(0, 0, w, h);
+
+      // Animated AI Dual-Beam Border Frame
+      const pad = 4;
+      const cardX = pad, cardY = pad, cardW = w - pad * 2, cardH = h - pad * 2;
+      const outerR = 20;
+
+      if (state.aiGlowEnabled) {
+        ctx.save();
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, outerR);
+        ctx.clip();
+
+        // Soft glowing rotating border gradient
+        if (typeof ctx.createConicGradient === 'function') {
+          const cg = ctx.createConicGradient(pipAngleRad, w / 2, h / 2);
+          if (state.aiGlowPreset === 'rainbow') {
+            cg.addColorStop(0.0, 'rgba(0,0,0,0)');
+            cg.addColorStop(0.08, '#ef4444');
+            cg.addColorStop(0.16, '#f97316');
+            cg.addColorStop(0.24, '#eab308');
+            cg.addColorStop(0.32, '#22c55e');
+            cg.addColorStop(0.42, 'rgba(0,0,0,0)');
+            cg.addColorStop(0.55, 'rgba(0,0,0,0)');
+            cg.addColorStop(0.64, '#06b6d4');
+            cg.addColorStop(0.74, '#3b82f6');
+            cg.addColorStop(0.84, '#8b5cf6');
+            cg.addColorStop(0.92, '#ec4899');
+            cg.addColorStop(1.0, 'rgba(0,0,0,0)');
+          } else {
+            cg.addColorStop(0.0, 'rgba(0,0,0,0)');
+            cg.addColorStop(0.09, b1);
+            cg.addColorStop(0.24, 'rgba(0,0,0,0)');
+            cg.addColorStop(0.5, 'rgba(0,0,0,0)');
+            cg.addColorStop(0.59, b2);
+            cg.addColorStop(0.74, 'rgba(0,0,0,0)');
+            cg.addColorStop(1.0, 'rgba(0,0,0,0)');
+          }
+          ctx.fillStyle = cg;
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          const lg = ctx.createLinearGradient(0, 0, w, h);
+          lg.addColorStop(0, b1);
+          lg.addColorStop(1, b2);
+          ctx.fillStyle = lg;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.restore();
+      } else {
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, outerR);
+        ctx.fillStyle = isDark ? '#1e2d4a' : '#cbd5e1';
+        ctx.fill();
+      }
+
+      // Inner Sleek Card Surface
+      const inset = 3.2;
+      const ix = cardX + inset, iy = cardY + inset;
+      const iw = cardW - inset * 2, ih = cardH - inset * 2;
+      const innerR = outerR - 3;
+
+      ctx.save();
+      roundRectPath(ctx, ix, iy, iw, ih, innerR);
+      const bgGrad = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+      if (isDark) {
+        bgGrad.addColorStop(0, '#0f172a');
+        bgGrad.addColorStop(1, '#090f1d');
+      } else {
+        bgGrad.addColorStop(0, '#ffffff');
+        bgGrad.addColorStop(1, '#f4f7fb');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fill();
+
+      // Subtle ambient radial sheen behind timer
+      ctx.clip();
+      const radGlow = ctx.createRadialGradient(w / 2, h * 0.48, 8, w / 2, h * 0.48, 150);
+      radGlow.addColorStop(0, isStudy ? (isDark ? 'rgba(20,184,166,0.14)' : 'rgba(15,118,110,0.08)') : (isDark ? 'rgba(96,165,250,0.14)' : 'rgba(37,99,235,0.08)'));
+      radGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = radGlow;
+      ctx.fillRect(ix, iy, iw, ih);
+      ctx.restore();
+
+      // Crisp inner hairline border
+      roundRectPath(ctx, ix, iy, iw, ih, innerR);
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Header Row: Phase Pill (left) + Active Subject (right)
+      const phaseText = isStudy ? 'পড়াশোনা' : `${fmtNum(state.durations.short)} মি. বিরতি`;
+      ctx.font = `700 11.5px ${fontFamily}`;
+      const pillW = Math.max(76, ctx.measureText(phaseText).width + 26);
+      const pillX = ix + 16, pillY = iy + 14, pillH = 24;
+
+      roundRectPath(ctx, pillX, pillY, pillW, pillH, 12);
+      ctx.fillStyle = isStudy ? (isDark ? 'rgba(20,184,166,0.16)' : '#e6f7f5') : (isDark ? 'rgba(96,165,250,0.16)' : '#e8f1ff');
+      ctx.fill();
+
+      // Status dot inside pill
+      ctx.beginPath();
+      ctx.arc(pillX + 11, pillY + pillH / 2, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = state.isRunning ? accent : (isDark ? '#64748b' : '#94a3b8');
+      ctx.fill();
+
+      ctx.fillStyle = accent;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(phaseText, pillX + 20, pillY + pillH / 2 + 0.5);
+
+      // Subject name (right aligned, truncated)
+      ctx.font = `600 12px ${fontFamily}`;
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+      ctx.textAlign = 'right';
+      const rawSubj = getActiveSubjectName();
+      const maxSubjW = iw - pillW - 50;
+      let dispSubj = rawSubj;
+      while (dispSubj.length > 4 && ctx.measureText(dispSubj).width > maxSubjW) {
+        dispSubj = dispSubj.slice(0, -1);
+      }
+      if (dispSubj !== rawSubj) dispSubj += '…';
+      ctx.fillText(dispSubj, ix + iw - 16, pillY + pillH / 2 + 0.5);
+
+      // Giant Crisp Countdown Timer
+      const timeStr = fmtTime(state.remainingSeconds);
+      ctx.save();
+      ctx.font = `800 72px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (state.isRunning) {
+        ctx.shadowColor = isStudy ? 'rgba(20,184,166,0.28)' : 'rgba(59,130,246,0.28)';
+        ctx.shadowBlur = 14;
+      }
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.fillText(timeStr, w / 2, h * 0.52);
+      ctx.restore();
+
+      // Sleek Rounded Progress Pill Bar
+      const bx = ix + 20, by = iy + ih - 44, bw = iw - 40, bh = 8;
+      roundRectPath(ctx, bx, by, bw, bh, bh / 2);
+      ctx.fillStyle = isDark ? '#1e293b' : '#e2e8f0';
+      ctx.fill();
+
+      const fillW = Math.max(progress > 0 ? bh : 0, bw * progress);
+      if (fillW > 0) {
+        roundRectPath(ctx, bx, by, fillW, bh, bh / 2);
+        const pg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+        if (state.aiGlowEnabled && beams.length >= 2) {
+          pg.addColorStop(0, b1);
+          pg.addColorStop(1, b2);
+        } else {
+          pg.addColorStop(0, accent);
+          pg.addColorStop(1, isStudy ? '#06b6d4' : '#8b5cf6');
+        }
+        ctx.fillStyle = pg;
+        ctx.fill();
+      }
+
+      // Footer Row: 4 Cycle Dots (left) + Status (right)
+      const fy = iy + ih - 19;
+      for (let i = 0; i < 4; i++) {
+        const dx = bx + 5 + i * 14;
+        ctx.beginPath();
+        ctx.arc(dx, fy, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = i < state.cycleCount ? accent : (isDark ? '#1e293b' : '#cbd5e1');
+        ctx.fill();
+      }
+
+      const displaySession = Math.min(4, state.cycleCount + (isStudy ? 1 : 0)) || 4;
+      ctx.font = `600 11px ${fontFamily}`;
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`সেশন ${fmtNum(displaySession)} / ${fmtNum(4)}`, bx + 66, fy + 0.5);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = state.isRunning ? accent : (isDark ? '#94a3b8' : '#64748b');
+      ctx.fillText(state.isRunning ? '● চলছে' : '❚❚ থামানো', bx + bw, fy + 0.5);
+
+      ctx.restore();
+    }
+
+    function startPipAnimationLoop() {
+      stopPipAnimationLoop();
+      const speedSec = parseFloat(state.aiGlowSpeed) || 5.5;
+      const radPerTick = (Math.PI * 2) / Math.max(10, speedSec * 20);
+      pipAnimTimer = setInterval(() => {
+        if (!videoPipActive) {
+          stopPipAnimationLoop();
+          return;
+        }
+        if (state.aiGlowEnabled) {
+          pipAngleRad = (pipAngleRad + radPerTick) % (Math.PI * 2);
+        }
+        const total = Math.max(1, state.durations[state.mode] * 60);
+        const progress = Math.min(1, Math.max(0, 1 - state.remainingSeconds / total));
+        const label = state.mode === 'study' ? 'মনোযোগ দিয়ে পড়ার সময়' : `${fmtNum(state.durations.short)} মিনিটের বিরতি`;
+        drawPipCanvas('var(--accent)', label, progress);
+      }, 50);
+    }
+
+    function stopPipAnimationLoop() {
+      if (pipAnimTimer) {
+        clearInterval(pipAnimTimer);
+        pipAnimTimer = null;
+      }
+    }
+
+    function syncFloatingViews(color, soft, label, progress) {
+      const timeStr = fmtTime(state.remainingSeconds);
+      const subj = getActiveSubjectName();
+      const pct = Math.round(progress * 100);
+
+      // 1. In-app draggable widget
+      const fw = document.getElementById('floatingWidget');
+      if (fw && !fw.classList.contains('hidden')) {
+        document.getElementById('fwPhaseText').textContent = state.mode === 'study' ? 'পড়াশোনা' : `${fmtNum(state.durations.short)} মি. বিরতি`;
+        document.getElementById('fwLiveDot').style.background = state.isRunning ? color : 'var(--muted)';
+        document.getElementById('fwLiveDot').classList.toggle('pulse-dot', state.isRunning);
+        document.getElementById('fwSubject').textContent = subj;
+        document.getElementById('fwTimeDisplay').textContent = timeStr;
+        const bar = document.getElementById('fwProgressBar');
+        bar.style.width = `${pct}%`;
+        const fInfo = typeof getRingStrokeInfo === 'function' ? getRingStrokeInfo(color) : { cssBg: color };
+        bar.style.background = fInfo.cssBg;
+        const sp = document.getElementById('fwStartPauseBtn');
+        sp.textContent = state.isRunning ? 'থামান' : 'শুরু করুন';
+        sp.style.background = color;
+      }
+
+      // 2. Document Picture-in-Picture window
+      if (pipWindow && !pipWindow.closed) {
+        const doc = pipWindow.document;
+        const tEl = doc.getElementById('pipTime');
+        if (tEl) tEl.textContent = timeStr;
+        const pEl = doc.getElementById('pipPhase');
+        if (pEl) {
+          pEl.textContent = label;
+          pEl.style.color = state.mode === 'study' ? (state.darkMode ? '#14b8a6' : '#0f766e') : (state.darkMode ? '#60a5fa' : '#2563eb');
+        }
+        const sEl = doc.getElementById('pipSubj');
+        if (sEl) sEl.textContent = subj;
+        const bEl = doc.getElementById('pipBar');
+        if (bEl) {
+          bEl.style.width = `${pct}%`;
+          bEl.style.background = state.mode === 'study' ? '#14b8a6' : '#3b82f6';
+        }
+        const btn = doc.getElementById('pipToggleBtn');
+        if (btn) btn.textContent = state.isRunning ? 'থামান' : 'শুরু করুন';
+      }
+
+      // 3. Canvas video PiP (High-DPI animated card + MediaSession)
+      if (videoPipActive) {
+        drawPipCanvas(color, label, progress);
+        setupPipMediaSession();
+      }
+    }
+
+    async function launchFloatingWindow(forcePopout = false) {
+      const total = Math.max(1, state.durations[state.mode] * 60);
+      const progress = Math.min(1, Math.max(0, 1 - state.remainingSeconds / total));
+      const label = state.mode === 'study' ? 'মনোযোগ দিয়ে পড়ার সময়' : `${fmtNum(state.durations.short)} মিনিটের বিরতি`;
+
+      // Toggle off if Document PiP already open
+      if (pipWindow && !pipWindow.closed && !forcePopout) {
+        pipWindow.close();
+        pipWindow = null;
+        showToast('ফ্লোটিং উইন্ডো বন্ধ করা হয়েছে।');
+        return;
+      }
+
+      // Toggle off if Video PiP already open
+      if (videoPipActive && !forcePopout) {
+        try {
+          if (document.pictureInPictureElement) {
+            await document.exitPictureInPicture();
+          }
+        } catch (e) {}
+        videoPipActive = false;
+        stopPipAnimationLoop();
+        showToast('ফ্লোটিং উইন্ডো বন্ধ করা হয়েছে।');
+        return;
+      }
+
+      // Strategy 1: Document Picture-in-Picture (Best on Chrome / Edge desktop)
+      if ('documentPictureInPicture' in window) {
+        try {
+          pipWindow = await window.documentPictureInPicture.requestWindow({ width: 326, height: 238 });
+          const doc = pipWindow.document;
+          const beams = getPipBeamColors();
+          const b1 = beams[0] || '#3b82f6';
+          const b2 = beams[beams.length - 1] || '#ec4899';
+          const spd = state.aiGlowSpeed || '5.5s';
+          doc.head.innerHTML = `<style>
+            @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+            @keyframes s { from { --a: 0deg; } to { --a: 360deg; } }
+            * { box-sizing: border-box; }
+            body { margin:0; padding:3px; height:100vh; background:${state.darkMode ? '#090f1d' : '#eef2f6'}; font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif; user-select:none; overflow:hidden; }
+            .frame { position:relative; width:100%; height:100%; border-radius:18px; padding:2.5px; }
+            .frame::before, .frame::after { content:''; position:absolute; inset:0; border-radius:18px; pointer-events:none;
+              background: conic-gradient(from var(--a), transparent 0deg, ${b1} 52deg, transparent 96deg, transparent 190deg, ${b2} 238deg, transparent 282deg);
+              animation: s ${spd} linear infinite; }
+            .frame::after { filter: blur(8px); opacity: .5; }
+            .inner { position:relative; z-index:1; width:100%; height:100%; border-radius:16px; padding:14px 16px; background:${state.darkMode ? '#0f172a' : '#ffffff'}; color:${state.darkMode ? '#f8fafc' : '#0f172a'}; display:flex; flex-direction:column; justify-content:space-between; text-align:center; }
+          </style>`;
+          doc.body.innerHTML = `<div class="frame"><div class="inner">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+              <span id="pipPhase" style="font-weight:700;color:#0f766e;"></span>
+              <span id="pipSubj" style="opacity:0.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;"></span>
+            </div>
+            <div id="pipTime" style="font-size:58px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;padding:4px 0;"></div>
+            <div style="width:100%;height:7px;border-radius:999px;background:${state.darkMode ? '#1e293b' : '#e2e8f0'};overflow:hidden;">
+              <div id="pipBar" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,${b1},${b2});transition:width .7s linear;"></div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:center;padding-top:4px;">
+              <button id="pipResetBtn" style="padding:7px 13px;border-radius:11px;border:1px solid ${state.darkMode ? '#334155' : '#cbd5e1'};background:transparent;color:inherit;font-weight:700;cursor:pointer;">↺</button>
+              <button id="pipToggleBtn" style="flex:1;padding:7px 14px;border-radius:11px;border:none;background:#0f766e;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">শুরু করুন</button>
+              <button id="pipSkipBtn" style="padding:7px 13px;border-radius:11px;border:1px solid ${state.darkMode ? '#334155' : '#cbd5e1'};background:transparent;color:inherit;font-weight:700;cursor:pointer;">⏭</button>
+            </div>
+          </div></div>`;
+          doc.getElementById('pipToggleBtn').addEventListener('click', () => document.getElementById('startPauseBtn').click());
+          doc.getElementById('pipResetBtn').addEventListener('click', () => document.getElementById('resetBtn').click());
+          doc.getElementById('pipSkipBtn').addEventListener('click', () => document.getElementById('skipBtn').click());
+          pipWindow.addEventListener('pagehide', () => { pipWindow = null; scheduleLeaveNotificationIfBothClosed(); });
+          document.getElementById('floatingWidget').classList.add('hidden');
+          updateTimerUI();
+          showToast('ফ্লোটিং উইন্ডো চালু হয়েছে! অন্য অ্যাপ বা ট্যাবে গেলেও দেখা যাবে।');
+          return;
+        } catch (e) {
+          // Fall through to Video PiP or in-app floating widget
+        }
+      }
+
+      // Strategy 2: High-DPI Animated Canvas Video PiP (Android / Tablet / Safari / Fallback)
+      // Stays floating on top even when user minimizes/leaves the browser!
+      const video = document.getElementById('pipVideo');
+      const canvas = document.getElementById('pipCanvas');
+      if (canvas && video && canvas.captureStream && document.pictureInPictureEnabled) {
+        try {
+          drawPipCanvas('var(--accent)', label, progress);
+          if (!video.srcObject) {
+            video.srcObject = canvas.captureStream(20);
+          }
+          await video.play();
+          await video.requestPictureInPicture();
+          videoPipActive = true;
+          setupPipMediaSession();
+          startPipAnimationLoop();
+          video.addEventListener('leavepictureinpicture', () => {
+            videoPipActive = false;
+            stopPipAnimationLoop();
+            scheduleLeaveNotificationIfBothClosed();
+          }, { once: true });
+          document.getElementById('floatingWidget').classList.add('hidden');
+          showToast('স্টাইলিশ ফ্লোটিং উইন্ডো চালু হয়েছে! অ্যাপ মিনিমাইজ করলেও স্ক্রিনে ভাসবে।');
+          return;
+        } catch (e) {
+          // Fall through to in-app draggable widget
+        }
+      }
+
+      // Strategy 3: In-App Draggable Floating Mini-Timer (Guaranteed everywhere)
+      const fw = document.getElementById('floatingWidget');
+      fw.classList.remove('hidden');
+      updateTimerUI();
+      showToast('ইন-অ্যাপ ফ্লোটিং টাইমার চালু হয়েছে—ড্র্যাগ করে যেকোনো কোণায় রাখুন!');
+    }
+
+        // Draggable logic for In-App Floating Widget (mouse + touch)
+    (function setupDraggableFloatingWidget() {
+      const widget = document.getElementById('floatingWidget');
+      const handle = document.getElementById('floatingDragHandle');
+      let dragging = false, offsetX = 0, offsetY = 0;
+
+      const onStart = (clientX, clientY) => {
+        const rect = widget.getBoundingClientRect();
+        dragging = true;
+        offsetX = clientX - rect.left;
+        offsetY = clientY - rect.top;
+        widget.style.right = 'auto';
+        widget.style.bottom = 'auto';
+        widget.style.left = rect.left + 'px';
+        widget.style.top = rect.top + 'px';
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        const maxX = Math.max(0, window.innerWidth - widget.offsetWidth);
+        const maxY = Math.max(0, window.innerHeight - widget.offsetHeight);
+        const x = Math.min(maxX, Math.max(0, clientX - offsetX));
+        const y = Math.min(maxY, Math.max(0, clientY - offsetY));
+        widget.style.left = x + 'px';
+        widget.style.top = y + 'px';
+      };
+
+      const onEnd = () => { dragging = false; };
+
+      handle.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      handle.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        const t = e.touches[0];
+        onStart(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    })();
+
+    document.getElementById('floatingTimerBtn').addEventListener('click', () => launchFloatingWindow(false));
+    document.getElementById('fwPopoutBtn').addEventListener('click', () => launchFloatingWindow(true));
+    document.getElementById('fwCloseBtn').addEventListener('click', () => document.getElementById('floatingWidget').classList.add('hidden'));
+    document.getElementById('fwStartPauseBtn').addEventListener('click', () => document.getElementById('startPauseBtn').click());
+    document.getElementById('fwResetBtn').addEventListener('click', () => document.getElementById('resetBtn').click());
+    document.getElementById('fwSkipBtn').addEventListener('click', () => document.getElementById('skipBtn').click());
+
+    // ==================== Three-Dot Menu (⋮) & 15-Day History Modal ====================
+    const menuToggleBtn = document.getElementById('menuToggleBtn');
+    const menuDropdown = document.getElementById('menuDropdown');
+    const closeMenu = () => {
+      menuDropdown.classList.add('hidden');
+      menuToggleBtn.setAttribute('aria-expanded', 'false');
+    };
+    menuToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = menuDropdown.classList.contains('hidden');
+      menuDropdown.classList.toggle('hidden', !willOpen);
+      menuToggleBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', (e) => {
+      if (!menuDropdown.classList.contains('hidden') && !menuDropdown.contains(e.target) && !menuToggleBtn.contains(e.target)) {
+        closeMenu();
+      }
+    });
+    menuDropdown.addEventListener('click', (e) => {
+      if (e.target.closest('button')) closeMenu();
+    });
+
+    function renderHistoryModal() {
+      const todayEntry = {
+        date: state.currentDateKey || getTodayKey(),
+        sessions: state.totalCompletedSessions,
+        minutes: state.totalFocusedMinutes,
+        tasksDone: state.tasks.filter(t => t.completed).length,
+        totalTasks: state.tasks.length,
+        isToday: true
+      };
+      const combined = [...state.history.filter(h => h.date !== todayEntry.date), todayEntry]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-MAX_HISTORY_DAYS);
+
+      const totalSessions = combined.reduce((sum, h) => sum + (h.sessions || 0), 0);
+      const totalMins = combined.reduce((sum, h) => sum + (h.minutes || 0), 0);
+      const hrs = Math.floor(totalMins / 60);
+      const remMins = totalMins % 60;
+
+      document.getElementById('histDaysCount').textContent = fmtNum(combined.length);
+      document.getElementById('histTotalSessions').textContent = fmtNum(totalSessions);
+      document.getElementById('histTotalMinutes').textContent = hrs > 0
+        ? `${fmtNum(hrs)} ঘ. ${fmtNum(remMins)} মি.`
+        : `${fmtNum(remMins)} মি.`;
+
+      // Mini Bar Chart
+      const maxMin = Math.max(25, ...combined.map(h => h.minutes || 0));
+      document.getElementById('histBarChart').innerHTML = combined.map(h => {
+        const pct = Math.max(6, Math.round(((h.minutes || 0) / maxMin) * 100));
+        const dayNum = h.date.split('-')[2] || '';
+        return `
+          <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-0" title="${escapeHtml(formatDisplayDateBn(h.date))}: ${fmtNum(h.minutes || 0)} মি.">
+            <div class="w-full rounded-t-md transition-all" style="height:${h.minutes > 0 ? pct : 6}%; background:${h.isToday ? 'var(--accent)' : 'var(--break)'}; opacity:${h.minutes > 0 ? 1 : 0.25};"></div>
+            <span class="text-[9px] muted leading-none">${fmtNum(Number(dayNum))}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Reverse chronological list (newest date first)
+      const list = [...combined].reverse();
+      document.getElementById('histList').innerHTML = list.map(h => {
+        const hh = Math.floor((h.minutes || 0) / 60);
+        const mm = (h.minutes || 0) % 60;
+        const timeText = hh > 0 ? `${fmtNum(hh)} ঘ. ${fmtNum(mm)} মি.` : `${fmtNum(mm)} মি.`;
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border" style="background: var(--surface-2); border-color: var(--border);">
+            <div>
+              <p class="text-sm font-semibold">${escapeHtml(formatDisplayDateBn(h.date))} ${h.isToday ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full ml-1" style="background:var(--accent-soft);color:var(--accent);">আজ</span>' : ''}</p>
+              <p class="text-xs muted">সম্পন্ন বিষয়: ${fmtNum(h.tasksDone || 0)} / ${fmtNum(h.totalTasks || 0)}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-bold">${fmtNum(h.sessions || 0)} সেশন</p>
+              <p class="text-xs muted">${timeText}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const historyModal = document.getElementById('historyModal');
+    const openHistory = () => {
+      closeMenu();
+      rolloverDayIfNeeded();
+      renderHistoryModal();
+      historyModal.classList.remove('hidden');
+    };
+    const closeHistory = () => historyModal.classList.add('hidden');
+    document.getElementById('menuHistoryBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openHistory();
+    });
+    document.getElementById('closeHistoryBtn').addEventListener('click', closeHistory);
+    document.getElementById('closeHistoryFooterBtn').addEventListener('click', closeHistory);
+    historyModal.addEventListener('click', (e) => { if (e.target === historyModal) closeHistory(); });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      openConfirm(
+        '১৫ দিনের হিস্ট্রি মুছবেন?',
+        'আগের সংরক্ষিত সব দিনের হিস্ট্রি মুছে যাবে। আজকের চলমান হিসাব ঠিক থাকবে।',
+        () => {
+          state.history = [];
+          saveState();
+          renderHistoryModal();
+          showToast('পুরনো হিস্ট্রি মুছে ফেলা হয়েছে।');
+        }
+      );
+    });
+
+    // Register Service Worker safely for PWA / PWABuilder
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // ==================== Custom Ring Color & 8-Color Rainbow Mixer ====================
+    const RAINBOW_8 = [
+      { name: 'লাল', hex: '#ef4444' },
+      { name: 'কমলা', hex: '#f97316' },
+      { name: 'হলুদ', hex: '#eab308' },
+      { name: 'সবুজ', hex: '#22c55e' },
+      { name: 'আসমানি', hex: '#06b6d4' },
+      { name: 'নীল', hex: '#3b82f6' },
+      { name: 'বেগুনি', hex: '#8b5cf6' },
+      { name: 'গোলাপি', hex: '#ec4899' }
+    ];
+
+    const RING_PRESETS = {
+      sunset: ['#f97316', '#ec4899', '#8b5cf6'],
+      ocean: ['#06b6d4', '#3b82f6', '#1d4ed8'],
+      aurora: ['#10b981', '#06b6d4', '#8b5cf6'],
+      neon: ['#f43f5e', '#fbbf24', '#22d3ee'],
+      fire: ['#ef4444', '#f97316', '#fde047'],
+      emerald: ['#22c55e', '#14b8a6', '#0ea5e9']
+    };
+
+    const RING_STYLE_NAMES = {
+      default: 'ডিফল্ট',
+      custom: 'কাস্টম কালার',
+      rainbow: 'রেইনবো (৭ রঙ)',
+      floating: 'ফ্লোটিং রেইনবো',
+      preset: 'স্টাইলিশ প্রিসেট',
+      mix: 'রেইনবো মিক্সার'
+    };
+
+    let ringAnimPhase = 0;
+    let ringAnimFrameId = null;
+
+    function getActiveRingColors(fallbackColor) {
+      if (state.ringStyle === 'custom') return [state.ringCustomColor || '#14b8a6'];
+      if (state.ringStyle === 'rainbow' || state.ringStyle === 'floating') {
+        return ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
+      }
+      if (state.ringStyle === 'preset') {
+        return RING_PRESETS[state.ringPreset] || RING_PRESETS.sunset;
+      }
+      if (state.ringStyle === 'mix') {
+        return state.ringMixColors && state.ringMixColors.length > 0 ? state.ringMixColors : [RAINBOW_8[0].hex, RAINBOW_8[5].hex];
+      }
+      return [fallbackColor];
+    }
+
+    function updateSvgGradient(colors) {
+      const grad = document.getElementById('customRingGrad');
+      if (!grad) return;
+      if (colors.length < 2) {
+        grad.innerHTML = `<stop offset="0%" stop-color="${colors[0]}" /><stop offset="100%" stop-color="${colors[0]}" />`;
+        return;
+      }
+      // Rotate angle smoothly for floating effect
+      const rad = (ringAnimPhase % 360) * Math.PI / 180;
+      const x1 = 50 + 50 * Math.cos(rad);
+      const y1 = 50 + 50 * Math.sin(rad);
+      const x2 = 50 - 50 * Math.cos(rad);
+      const y2 = 50 - 50 * Math.sin(rad);
+      grad.setAttribute('x1', x1.toFixed(1) + '%');
+      grad.setAttribute('y1', y1.toFixed(1) + '%');
+      grad.setAttribute('x2', x2.toFixed(1) + '%');
+      grad.setAttribute('y2', y2.toFixed(1) + '%');
+
+      grad.innerHTML = colors.map((c, idx) => {
+        const off = Math.round((idx / (colors.length - 1)) * 100);
+        return `<stop offset="${off}%" stop-color="${c}" />`;
+      }).join('');
+    }
+
+    function getRingStrokeInfo(fallbackColor) {
+      const colors = getActiveRingColors(fallbackColor);
+      if (state.ringStyle === 'default') {
+        return { stroke: fallbackColor, cssBg: fallbackColor };
+      }
+      if (colors.length === 1) {
+        return { stroke: colors[0], cssBg: colors[0] };
+      }
+      updateSvgGradient(colors);
+      return {
+        stroke: 'url(#customRingGrad)',
+        cssBg: `linear-gradient(90deg, ${colors.join(', ')})`
+      };
+    }
+
+    function ensureRingAnimationLoop() {
+      const shouldAnimate = state.ringStyle === 'floating' || (state.ringAnimate && state.ringStyle !== 'default' && state.ringStyle !== 'custom');
+      if (shouldAnimate && !ringAnimFrameId) {
+        const step = () => {
+          ringAnimPhase = (ringAnimPhase + 1.4) % 360;
+          const colors = getActiveRingColors('var(--accent)');
+          if (colors.length >= 2) updateSvgGradient(colors);
+          ringAnimFrameId = requestAnimationFrame(step);
+        };
+        ringAnimFrameId = requestAnimationFrame(step);
+      } else if (!shouldAnimate && ringAnimFrameId) {
+        cancelAnimationFrame(ringAnimFrameId);
+        ringAnimFrameId = null;
+      }
+    }
+
+    function renderRingColorModalUI() {
+      const colors = getActiveRingColors(state.darkMode ? '#14b8a6' : '#0f766e');
+      document.getElementById('ringStyleNameLabel').textContent = RING_STYLE_NAMES[state.ringStyle] || 'ডিফল্ট';
+      const pBar = document.getElementById('ringPreviewBar');
+      pBar.style.background = colors.length > 1 ? `linear-gradient(90deg, ${colors.join(', ')})` : colors[0];
+
+      document.querySelectorAll('.ring-style-btn').forEach(btn => {
+        const active = btn.dataset.ringStyle === state.ringStyle;
+        btn.style.background = active ? 'var(--accent-soft)' : 'var(--surface-2)';
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        btn.style.color = active ? 'var(--accent)' : 'var(--text)';
+      });
+
+      document.getElementById('panelCustomColor').classList.toggle('hidden', state.ringStyle !== 'custom');
+      document.getElementById('panelPresets').classList.toggle('hidden', state.ringStyle !== 'preset');
+      document.getElementById('panelRainbowMix').classList.toggle('hidden', state.ringStyle !== 'mix');
+
+      document.getElementById('ringCustomColorInput').value = state.ringCustomColor;
+      document.getElementById('ringCustomHex').textContent = state.ringCustomColor;
+      document.getElementById('ringAnimateToggle').checked = state.ringStyle === 'floating' ? true : state.ringAnimate;
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === state.ringPreset;
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        btn.style.background = active ? 'var(--accent-soft)' : 'var(--surface-solid)';
+      });
+
+      // Render 8 rainbow mixer chips
+      const chipsWrap = document.getElementById('rainbowMixChips');
+      chipsWrap.innerHTML = RAINBOW_8.map(item => {
+        const selected = state.ringMixColors.includes(item.hex);
+        return `
+          <button type="button" data-mix-hex="${item.hex}" class="mix-chip flex flex-col items-center gap-1 p-2 rounded-xl border transition cursor-pointer" style="border-color:${selected ? item.hex : 'var(--border)'}; background:${selected ? 'var(--surface-solid)' : 'transparent'}; opacity:${selected ? '1' : '0.45'};">
+            <span class="w-6 h-6 rounded-full shadow-sm" style="background:${item.hex};"></span>
+            <span class="text-[10px] font-semibold">${item.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      ensureRingAnimationLoop();
+    }
+
+    const ringColorModal = document.getElementById('ringColorModal');
+    const openRingColorModal = () => {
+      closeMenu();
+      renderRingColorModalUI();
+      ringColorModal.classList.remove('hidden');
+    };
+    const closeRingColorModal = () => {
+      ringColorModal.classList.add('hidden');
+      saveState();
+    };
+
+    document.getElementById('menuRingColorBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openRingColorModal();
+    });
+    const settingsColorBtn = document.getElementById('settingsOpenColorBtn');
+    if (settingsColorBtn) settingsColorBtn.addEventListener('click', () => {
+      closeSettings();
+      openRingColorModal();
+    });
+    document.getElementById('closeRingColorBtn').addEventListener('click', closeRingColorModal);
+    document.getElementById('closeRingColorDoneBtn').addEventListener('click', () => {
+      closeRingColorModal();
+      showToast('টাইমার রিং কালার সেভ করা হয়েছে!');
+    });
+    ringColorModal.addEventListener('click', (e) => { if (e.target === ringColorModal) closeRingColorModal(); });
+
+    document.querySelectorAll('.ring-style-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.ringStyle = btn.dataset.ringStyle;
+        if (state.ringStyle === 'floating') state.ringAnimate = true;
+        renderRingColorModalUI();
+        updateTimerUI();
+        saveState();
+      });
+    });
+
+    document.getElementById('ringCustomColorInput').addEventListener('input', (e) => {
+      state.ringCustomColor = e.target.value;
+      state.ringStyle = 'custom';
+      document.getElementById('ringCustomHex').textContent = e.target.value;
+      renderRingColorModalUI();
+      updateTimerUI();
+      saveState();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.ringPreset = btn.dataset.preset;
+        state.ringStyle = 'preset';
+        renderRingColorModalUI();
+        updateTimerUI();
+        saveState();
+      });
+    });
+
+    document.getElementById('rainbowMixChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('button[data-mix-hex]');
+      if (!chip) return;
+      const hex = chip.dataset.mixHex;
+      if (state.ringMixColors.includes(hex)) {
+        if (state.ringMixColors.length <= 2) {
+          showToast('কমপক্ষে ২টি রঙ নির্বাচন করে রাখুন।');
+          return;
+        }
+        state.ringMixColors = state.ringMixColors.filter(c => c !== hex);
+      } else {
+        state.ringMixColors = [...state.ringMixColors, hex];
+      }
+      state.ringStyle = 'mix';
+      renderRingColorModalUI();
+      updateTimerUI();
+      saveState();
+    });
+
+    document.getElementById('mixSelectAllBtn').addEventListener('click', () => {
+      state.ringMixColors = RAINBOW_8.map(r => r.hex);
+      state.ringStyle = 'mix';
+      renderRingColorModalUI();
+      updateTimerUI();
+      saveState();
+    });
+
+    document.getElementById('mixRandomBtn').addEventListener('click', () => {
+      const pool = RAINBOW_8.map(r => r.hex);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const count = 2 + Math.floor(Math.random() * 7); // 2..8 colors
+      state.ringMixColors = pool.slice(0, count);
+      state.ringStyle = 'mix';
+      renderRingColorModalUI();
+      updateTimerUI();
+      saveState();
+    });
+
+    document.getElementById('ringAnimateToggle').addEventListener('change', (e) => {
+      state.ringAnimate = e.target.checked;
+      if (!state.ringAnimate && state.ringStyle === 'floating') {
+        state.ringStyle = 'rainbow';
+      }
+      ensureRingAnimationLoop();
+      renderRingColorModalUI();
+      updateTimerUI();
+      saveState();
+    });
+
+    // Ensure animation starts on load if saved
+    setTimeout(ensureRingAnimationLoop, 50);
+
+    // ==================== Unified Break Duration Templates (5 / 10 / 15 / Custom) ====================
+    function syncBreakPresetUI() {
+      const cur = state.durations.short;
+      const inp = document.getElementById('settingShort');
+      if (inp && document.activeElement !== inp) inp.value = cur;
+      document.querySelectorAll('.break-preset-btn').forEach(btn => {
+        const val = parseInt(btn.dataset.breakPreset, 10);
+        const active = val === cur;
+        btn.style.background = active ? 'var(--break-soft)' : 'var(--surface-2)';
+        btn.style.borderColor = active ? 'var(--break)' : 'var(--border)';
+        btn.style.color = active ? 'var(--break)' : 'var(--muted)';
+      });
+    }
+
+    function setBreakMinutes(mins, showMsg = true) {
+      const v = Math.max(1, Math.min(60, parseInt(mins, 10) || 5));
+      state.durations.short = v;
+      state.durations.long = v;
+      if (state.mode !== 'study' && !state.isRunning) {
+        state.remainingSeconds = v * 60;
+      }
+      const sShort = document.getElementById('settingShort');
+      if (sShort) sShort.value = v;
+      syncBreakPresetUI();
+      updateTimerUI();
+      updateStatsUI();
+      saveState();
+      if (showMsg) showToast(`বিরতির সময় ${fmtNum(v)} মিনিট সেট করা হয়েছে।`);
+    }
+
+    document.querySelectorAll('.break-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setBreakMinutes(btn.dataset.breakPreset, true));
+    });
+
+    const settingShortInput = document.getElementById('settingShort');
+    if (settingShortInput) {
+      settingShortInput.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (val >= 1 && val <= 60) {
+          document.querySelectorAll('.break-preset-btn').forEach(btn => {
+            const active = parseInt(btn.dataset.breakPreset, 10) === val;
+            btn.style.background = active ? 'var(--break-soft)' : 'var(--surface-2)';
+            btn.style.borderColor = active ? 'var(--break)' : 'var(--border)';
+            btn.style.color = active ? 'var(--break)' : 'var(--muted)';
+          });
+        }
+      });
+    }
+
+    // ==================== AI Studio Dual-Beam Border Glow ====================
+    const AI_BEAM_PRESETS = {
+      gemini: ['#3b82f6', '#ec4899'],
+      cyan: ['#06b6d4', '#14b8a6'],
+      sunset: ['#f97316', '#ec4899'],
+      emerald: ['#22c55e', '#06b6d4']
+    };
+
+    function applyAiGlow() {
+      const frames = [document.getElementById('aiGlowFrame'), document.getElementById('floatingWidget')].filter(Boolean);
+      if (!frames.length) return;
+      frames.forEach(frame => {
+      frame.classList.toggle('ai-glow-on', state.aiGlowEnabled);
+      frame.classList.toggle('ai-glow-rainbow', state.aiGlowPreset === 'rainbow');
+      frame.style.setProperty('--ai-beam-speed', state.aiGlowSpeed || '5.5s');
+
+      if (state.aiGlowPreset === 'custom') {
+        frame.style.setProperty('--ai-beam-1', state.aiBeam1 || '#3b82f6');
+        frame.style.setProperty('--ai-beam-2', state.aiBeam2 || '#a855f7');
+      } else if (AI_BEAM_PRESETS[state.aiGlowPreset]) {
+        frame.style.setProperty('--ai-beam-1', AI_BEAM_PRESETS[state.aiGlowPreset][0]);
+        frame.style.setProperty('--ai-beam-2', AI_BEAM_PRESETS[state.aiGlowPreset][1]);
+      }
+      });
+
+      // Sync modal controls if present
+      const toggle = document.getElementById('aiGlowToggle');
+      if (toggle) toggle.checked = state.aiGlowEnabled;
+      const wrap = document.getElementById('aiGlowOptionsWrap');
+      if (wrap) wrap.classList.toggle('opacity-50', !state.aiGlowEnabled);
+      const customPickers = document.getElementById('aiCustomBeamPickers');
+      if (customPickers) customPickers.classList.toggle('hidden', state.aiGlowPreset !== 'custom');
+
+      document.getElementById('aiBeam1Input').value = state.aiBeam1;
+      document.getElementById('aiBeam2Input').value = state.aiBeam2;
+
+      document.querySelectorAll('.ai-preset-btn').forEach(btn => {
+        const active = btn.dataset.aiPreset === state.aiGlowPreset;
+        btn.style.background = active ? 'var(--accent-soft)' : 'var(--surface-2)';
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        btn.style.color = active ? 'var(--accent)' : 'var(--text)';
+      });
+
+      document.querySelectorAll('.ai-speed-btn').forEach(btn => {
+        const active = btn.dataset.aiSpeed === state.aiGlowSpeed;
+        btn.style.background = active ? 'var(--surface-solid)' : 'transparent';
+        btn.style.color = active ? 'var(--accent)' : 'var(--muted)';
+      });
+    }
+
+    document.getElementById('aiGlowToggle').addEventListener('change', (e) => {
+      state.aiGlowEnabled = e.target.checked;
+      applyAiGlow();
+      saveState();
+    });
+
+    document.querySelectorAll('.ai-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.aiGlowPreset = btn.dataset.aiPreset;
+        state.aiGlowEnabled = true;
+        applyAiGlow();
+        saveState();
+      });
+    });
+
+    document.getElementById('aiBeam1Input').addEventListener('input', (e) => {
+      state.aiBeam1 = e.target.value;
+      state.aiGlowPreset = 'custom';
+      state.aiGlowEnabled = true;
+      applyAiGlow();
+      saveState();
+    });
+
+    document.getElementById('aiBeam2Input').addEventListener('input', (e) => {
+      state.aiBeam2 = e.target.value;
+      state.aiGlowPreset = 'custom';
+      state.aiGlowEnabled = true;
+      applyAiGlow();
+      saveState();
+    });
+
+    document.querySelectorAll('.ai-speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.aiGlowSpeed = btn.dataset.aiSpeed;
+        applyAiGlow();
+        saveState();
+      });
+    });
+
+    // ==================== Focus Shield (App Guard & Distraction Reminder) ====================
+    function renderShieldUI() {
+      const badge = document.getElementById('shieldMenuBadge');
+      if (badge) {
+        if (!state.shieldEnabled) {
+          badge.textContent = 'বন্ধ';
+          badge.style.background = 'var(--surface-2)';
+          badge.style.color = 'var(--muted)';
+        } else if (state.mode !== 'study') {
+          badge.textContent = 'বিরতি';
+          badge.style.background = 'var(--break-soft)';
+          badge.style.color = 'var(--break)';
+        } else {
+          badge.textContent = 'চালু';
+          badge.style.background = 'var(--accent-soft)';
+          badge.style.color = 'var(--accent)';
+        }
+      }
+
+      const toggle = document.getElementById('shieldEnabledToggle');
+      if (toggle) toggle.checked = state.shieldEnabled;
+
+      const statusText = document.getElementById('shieldStatusText');
+      const statusBox = document.getElementById('shieldStatusBox');
+      if (statusText && statusBox) {
+        if (!state.shieldEnabled) {
+          statusText.textContent = 'ফোকাস শিল্ড এখন বন্ধ আছে';
+          statusBox.style.background = 'var(--surface-2)';
+          statusBox.style.color = 'var(--muted)';
+        } else if (state.mode !== 'study') {
+          statusText.textContent = 'বিরতির সময় — সব অ্যাপ আনলক আছে';
+          statusBox.style.background = 'var(--break-soft)';
+          statusBox.style.color = 'var(--break)';
+        } else {
+          statusText.textContent = 'পড়ার সময় — ফোকাস শিল্ড সক্রিয়';
+          statusBox.style.background = 'var(--accent-soft)';
+          statusBox.style.color = 'var(--accent)';
+        }
+      }
+
+      if (typeof updateNotifPermUI === 'function') updateNotifPermUI();
+      const leaveEl = document.getElementById('shieldLeaveCount');
+      if (leaveEl) leaveEl.textContent = `বাইরে যাওয়া: ${fmtNum(state.shieldLeavesCount)} বার`;
+
+      const listEl = document.getElementById('shieldAppsList');
+      if (listEl) {
+        listEl.innerHTML = state.shieldApps.map((app, idx) => `
+          <div class="inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition" style="border-color:${app.blocked ? 'var(--accent)' : 'var(--border)'}; background:${app.blocked ? 'var(--accent-soft)' : 'var(--surface-2)'}; color:${app.blocked ? 'var(--accent)' : 'var(--muted)'};">
+            <button type="button" data-shield-toggle="${idx}" class="cursor-pointer flex items-center gap-1">
+              <span>${app.blocked ? '🛡️' : '○'}</span>
+              <span>${escapeHtml(app.name)}</span>
+            </button>
+            <button type="button" data-shield-del="${idx}" class="ml-0.5 opacity-60 hover:opacity-100 cursor-pointer" title="বাদ দিন">×</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    const shieldModal = document.getElementById('shieldModal');
+    const openShield = () => { closeMenu(); renderShieldUI(); shieldModal.classList.remove('hidden'); };
+    const closeShield = () => { shieldModal.classList.add('hidden'); saveState(); };
+
+    document.getElementById('menuShieldBtn').addEventListener('click', (e) => { e.stopPropagation(); openShield(); });
+    document.getElementById('closeShieldBtn').addEventListener('click', closeShield);
+    document.getElementById('closeShieldDoneBtn').addEventListener('click', () => {
+      closeShield();
+      showToast(state.shieldEnabled ? 'ফোকাস শিল্ড চালু রাখা হয়েছে!' : 'ফোকাস শিল্ড সেটিংস সেভ হয়েছে।');
+    });
+    shieldModal.addEventListener('click', (e) => { if (e.target === shieldModal) closeShield(); });
+
+    document.getElementById('shieldEnabledToggle').addEventListener('change', (e) => {
+      state.shieldEnabled = e.target.checked;
+      renderShieldUI();
+      saveState();
+    });
+
+    document.getElementById('shieldAppsList').addEventListener('click', (e) => {
+      const tBtn = e.target.closest('button[data-shield-toggle]');
+      if (tBtn) {
+        const idx = Number(tBtn.dataset.shieldToggle);
+        if (state.shieldApps[idx]) {
+          state.shieldApps[idx].blocked = !state.shieldApps[idx].blocked;
+          renderShieldUI();
+          saveState();
+        }
+        return;
+      }
+      const dBtn = e.target.closest('button[data-shield-del]');
+      if (dBtn) {
+        const idx = Number(dBtn.dataset.shieldDel);
+        state.shieldApps.splice(idx, 1);
+        renderShieldUI();
+        saveState();
+      }
+    });
+
+    document.getElementById('shieldAddAppBtn').addEventListener('click', () => {
+      const inp = document.getElementById('shieldCustomAppInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      state.shieldApps.push({ name, blocked: true });
+      inp.value = '';
+      renderShieldUI();
+      saveState();
+    });
+
+    document.getElementById('shieldCustomAppInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('shieldAddAppBtn').click();
+      }
+    });
+
+    document.getElementById('enableNotifBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        showToast('এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই।');
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateNotifPermUI();
+        if (perm === 'granted') {
+          showToast('নোটিফিকেশন চালু হয়েছে! এখন বাইরে গেলেই রিমাইন্ডার আসবে।');
+          sendSystemNotification(
+            'পড়তে বসো! সামনে এসএসসি পরীক্ষা',
+            'নোটিফিকেশন ঠিকমতো কাজ করছে—YouTube বা অন্য অ্যাপে না গিয়ে মনোযোগ দিয়ে পড়ো!',
+            'ssc-welcome-notif'
+          );
+        } else {
+          showToast('নোটিফিকেশন পারমিশন দেওয়া হয়নি।');
+        }
+      } catch (e) {
+        showToast('নোটিফিকেশন চালু করা যায়নি।');
+      }
+    });
+
+    document.getElementById('testNotifBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        showToast('এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই।');
+        return;
+      }
+      if (Notification.permission !== 'granted') {
+        const perm = await Notification.requestPermission();
+        updateNotifPermUI();
+        if (perm !== 'granted') {
+          showToast('প্রথমে নোটিফিকেশন পারমিশন Allow করুন।');
+          return;
+        }
+      }
+      const ok = await sendSystemNotification(
+        'পড়তে বসো! সামনে এসএসসি পরীক্ষা',
+        'তোমার আব্বু তোমার জন্য রেগে আছে। এখন ফিরে এসে পড়ায় মনোযোগ দাও!',
+        'ssc-test-notif'
+      );
+      showToast(ok ? 'টেস্ট নোটিফিকেশন পাঠানো হয়েছে!' : 'নোটিফিকেশন পাঠানো যায়নি (প্রিভিউ মোডে সীমিত)।');
+    });
+
+    document.getElementById('dismissDistractionBtn').addEventListener('click', () => {
+      document.getElementById('distractionAlertModal').classList.add('hidden');
+    });
+
+    // ==================== Smart Permission Manager & Screen Wake Lock ====================
+    let wakeLockSentinel = null;
+    let audioUnlocked = false;
+
+    async function requestWakeLock() {
+      if (!state.wakeLockEnabled || !('wakeLock' in navigator)) return false;
+      try {
+        if (wakeLockSentinel) return true;
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; updatePermBadges(); });
+        updatePermBadges();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updatePermBadges() {
+      const nEl = document.getElementById('permStatusNotif');
+      const aEl = document.getElementById('permStatusAudio');
+      const wEl = document.getElementById('permStatusWake');
+
+      if (nEl) {
+        if (!('Notification' in window)) {
+          nEl.textContent = 'সাপোর্ট নেই';
+          nEl.style.color = 'var(--muted)';
+        } else if (Notification.permission === 'granted') {
+          nEl.textContent = 'চালু ✓';
+          nEl.style.color = '#059669';
+        } else if (Notification.permission === 'denied') {
+          nEl.textContent = 'ব্লকড';
+          nEl.style.color = '#e11d48';
+        } else {
+          nEl.textContent = 'বাকি';
+          nEl.style.color = 'var(--muted)';
+        }
+      }
+      if (aEl) {
+        aEl.textContent = (audioUnlocked || (audioCtx && audioCtx.state === 'running')) ? 'চালু ✓' : 'বাকি';
+        aEl.style.color = (audioUnlocked || (audioCtx && audioCtx.state === 'running')) ? '#059669' : 'var(--muted)';
+      }
+      if (wEl) {
+        if (!('wakeLock' in navigator)) {
+          wEl.textContent = 'ঐচ্ছিক';
+          wEl.style.color = 'var(--muted)';
+        } else {
+          wEl.textContent = wakeLockSentinel ? 'চালু ✓' : 'বাকি';
+          wEl.style.color = wakeLockSentinel ? '#059669' : 'var(--muted)';
+        }
+      }
+    }
+
+    const permissionModal = document.getElementById('permissionModal');
+    const openPermModal = () => { closeMenu(); updatePermBadges(); permissionModal.classList.remove('hidden'); };
+    const closePermModal = () => { permissionModal.classList.add('hidden'); state.setupDone = true; saveState(); };
+
+    document.getElementById('menuPermissionsBtn').addEventListener('click', (e) => { e.stopPropagation(); openPermModal(); });
+    document.getElementById('closePermBtn').addEventListener('click', closePermModal);
+    document.getElementById('skipPermBtn').addEventListener('click', closePermModal);
+    permissionModal.addEventListener('click', (e) => { if (e.target === permissionModal) closePermModal(); });
+
+    document.getElementById('allowAllPermsBtn').addEventListener('click', async () => {
+      // 1. Unlock AudioContext for loud continuous alarm
+      try {
+        getAudioCtx();
+        audioUnlocked = true;
+      } catch (e) {}
+
+      // 2. Request system notification permission
+      if ('Notification' in window && Notification.permission === 'default') {
+        try {
+          await Notification.requestPermission();
+        } catch (e) {}
+      }
+
+      // 3. Request screen Wake Lock
+      state.wakeLockEnabled = true;
+      await requestWakeLock();
+
+      // 4. Enable Focus Shield automatically when user grants permissions
+      state.shieldEnabled = true;
+      state.setupDone = true;
+      saveState();
+      updatePermBadges();
+      updateNotifPermUI();
+      renderShieldUI();
+
+      setTimeout(() => {
+        permissionModal.classList.add('hidden');
+        showToast('প্রয়োজনীয় অনুমতি ও ফোকাস শিল্ড চালু হয়েছে!');
+      }, 350);
+    });
+
+    // Re-acquire wake lock automatically when returning to app during active study
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.isRunning && state.wakeLockEnabled) {
+        requestWakeLock();
+      }
+    });
+
+    drawClockTicks();
+    loadState();
+    renderAll();
+    applyAiGlow();
+    renderShieldUI();
+    if (!state.setupDone) {
+      setTimeout(() => {
+        updatePermBadges();
+        permissionModal.classList.remove('hidden');
+      }, 700);
+    }
+  </script>
+</body>
+</html>
